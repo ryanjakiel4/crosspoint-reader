@@ -70,8 +70,8 @@ The X3 must be awake on its home screen to show up as a serial port. Two ways:
 ### A. From this Mac with esptool (recommended)
 1. Back up the stock firmware once, so you can always go back (16 MB):
    ```
-   pip3 install esptool
-   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 read_flash 0x0 0x1000000 ~/x3-stock-backup.bin
+   brew install esptool        # Homebrew Python refuses pip3 install; esptool 5.x
+   esptool --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 read-flash 0x0 0x1000000 ~/x3-stock-backup.bin
    ```
    (Wake the X3 first, snap the pogo cable on, then `ls /dev/cu.*` lists the port. If nothing
    appears with the device awake, the cable is charge-only. A few X3 units are USB-locked and
@@ -79,11 +79,11 @@ The X3 must be awake on its home screen to show up as a serial port. Two ways:
    The backup takes 3-4 minutes; use `--baud 460800` if 921600 stalls.
 2. Flash the app partition:
    ```
-   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write_flash 0x10000 ~/Downloads/crosspoint-x3-apps/firmware.bin
+   esptool --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write-flash 0x10000 ~/Downloads/crosspoint-x3-apps/firmware.bin
    ```
    If the device never had CrossPoint (stock Xteink firmware), flash the merged factory image instead so the bootloader and partition table match:
    ```
-   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write_flash 0x0 ~/Downloads/crosspoint-x3-apps/firmware.factory.bin
+   esptool --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write-flash 0x0 ~/Downloads/crosspoint-x3-apps/firmware.factory.bin
    ```
 3. Unplug and reboot. The home screen shows **Apps** as the third entry.
 
@@ -107,7 +107,7 @@ cores fail to link this project.
 - Enter the ESV token or YouVersion key once (any Bible app menu).
 - In Verse of the day, turn on "Refresh sleep screen daily" if you want the verse art each day; it
   sets Settings > Sleep screen to Custom for you.
-- Keep the stock backup file somewhere safe. If anything goes wrong, `write_flash 0x0 ~/x3-stock-backup.bin` restores the device.
+- Keep the stock backup file somewhere safe. If anything goes wrong, `write-flash 0x0 ~/x3-stock-backup.bin` restores the device.
 
 ## Verification done
 - Builds green: RAM 21 %, flash 90 % of the 6.5 MB app partition.
