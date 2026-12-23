@@ -2,6 +2,7 @@
 
 #include <CoverToBmpConverter.h>
 #include <GfxRenderer.h>
+#include <HalDisplay.h>
 #include <HalStorage.h>
 
 #include <cstdio>
@@ -157,12 +158,22 @@ bool writeArtSleepScreen(const std::string& yvpKey, std::string& reference, std:
   }
   const std::string jpg = "/.crosspoint/votd.jpg";
   Storage.remove(jpg.c_str());
-  if (!appnet::getFile(imageUrl + "?size=card", jpg, {})) {
+  // YouVersion serves the art as a progressive JPEG, which the on-device decoder can only read at
+  // one eighth size (1280 becomes 160 pixels, then smoothed back up: blurry). So the full-size art
+  // is fetched through the weserv image proxy, which re-encodes it as a baseline JPEG already
+  // cropped to the panel, and the converter then dithers it once at exact size. The direct download
+  // stays as the fallback when the proxy is unreachable.
+  char size[40];
+  snprintf(size, sizeof size, "&w=%d&h=%d", display.getDisplayHeight(), display.getDisplayWidth());
+  const std::string proxied = "https://images.weserv.nl/?url=" + appnet::urlEncode(imageUrl + "?size=full") + size +
+                              "&fit=cover&output=jpg&q=92";
+  bool exact = appnet::getFile(proxied, jpg, {});
+  if (!exact && !appnet::getFile(imageUrl + "?size=card", jpg, {})) {
     error = "Could not download the art.";
     return false;
   }
   Storage.remove("/sleep.bmp");
-  if (!CoverToBmpConverter::coverFileToBmpFile(jpg, "/sleep.bmp", 0, true)) {
+  if (!CoverToBmpConverter::coverFileToBmpFile(jpg, "/sleep.bmp", 0, !exact)) {
     error = "Could not convert the art.";
     return false;
   }
