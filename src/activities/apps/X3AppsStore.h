@@ -43,7 +43,7 @@ class X3AppsStore : public PersistableStore<X3AppsStore> {
 
   // Scripture apps.
   std::string esvKey, yvpKey;
-  uint8_t bibleSource = 0;  // scripture::Source
+  uint8_t bibleSource = 0;  // scripture::Source: 0 ESV, 1 NIV, 2 BSB
   uint8_t textSize = 1;     // 0 small, 1 medium, 2 large
   uint8_t bibleBook = 42, bibleChapter = 1;
   uint8_t recentBook[8] = {}, recentChapter[8] = {}, recentCount = 0;

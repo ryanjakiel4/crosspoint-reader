@@ -282,6 +282,12 @@ int X3AppsStore::importKeysFile() {
     } else if (name == "youversion" || name == "yvp" || name == "yvpkey" || name == "youversion_key") {
       yvpKey = value;
       ++taken;
+    } else if (name == "translation" || name == "bible") {
+      for (auto& ch : value) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
+      if (value == "esv") bibleSource = 0;
+      if (value == "niv") bibleSource = 1;
+      if (value == "bsb") bibleSource = 2;
+      ++taken;
     }
   }
   if (taken > 0) saveToFile();

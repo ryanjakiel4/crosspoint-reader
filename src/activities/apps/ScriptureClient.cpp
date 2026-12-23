@@ -5,21 +5,44 @@
 
 #include "AppNet.h"
 #include "BibleData.h"
+#include "X3AppsStore.h"
 
 namespace scripture {
 
-const char* sourceLabel(const Source s) { return s == ESV ? "ESV" : "BSB"; }
-const char* sourceNotice(const Source s) {
-  return s == ESV ? "Scripture quotations are from the ESV Bible, (c) 2001 by Crossway. Used by permission."
-                  : "Berean Standard Bible via YouVersion Platform (public domain).";
+const char* sourceLabel(const Source s) { return s == ESV ? "ESV" : (s == NIV ? "NIV" : "BSB"); }
+const char* sourceMenuLabel(const Source s) {
+  return s == ESV ? "ESV" : (s == NIV ? "NIV via YouVersion" : "BSB via YouVersion");
 }
+const char* sourceNotice(const Source s) {
+  switch (s) {
+    case ESV:
+      return "Scripture quotations are from the ESV Bible, (c) 2001 by Crossway. Used by permission.";
+    case NIV:
+      return "THE HOLY BIBLE, NEW INTERNATIONAL VERSION, NIV. Copyright Biblica, Inc. Via YouVersion.";
+    default:
+      return "Berean Standard Bible via YouVersion Platform (public domain).";
+  }
+}
+const char* sourceFooter(const Source s) {
+  switch (s) {
+    case ESV:
+      return "ESV (c) 2001 Crossway, used by permission";
+    case NIV:
+      return "NIV (c) Biblica via YouVersion, read live";
+    default:
+      return "Berean Standard Bible via YouVersion";
+  }
+}
+bool storable(const Source s) { return s != NIV; }
+int youVersionId(const Source s) { return s == ESV ? 0 : (s == NIV ? 111 : 3034); }
 
 namespace {
 
 std::string statusError(const int status) {
   char buf[48];
   if (status == 0) return "No connection. Join Wi-Fi and retry.";
-  if (status == 401 || status == 403) return "The service rejected the key.";
+  if (status == 401) return "The service rejected the key.";
+  if (status == 403) return "Not allowed: check the key, and for the NIV accept Biblica's licence in the portal.";
   if (status == 404) return "Passage not found.";
   if (status == 429) return "Rate limit hit. Try again in a minute.";
   snprintf(buf, sizeof buf, "Server error %d.", status);
@@ -37,6 +60,11 @@ static std::string htmlToText(const std::string& html) {
   size_t i = 0;
   const size_t n = html.size();
   auto endsWithNewline = [&out]() { return out.empty() || out.back() == '\n'; };
+  auto blankLine = [&]() {
+    if (!endsWithNewline()) out.push_back('\n');
+    if (out.size() >= 2 && out[out.size() - 2] != '\n') out.push_back('\n');
+  };
+  bool headingOpen = false;
   while (i < n) {
     const char c = html[i];
     if (c == '<') {
@@ -48,12 +76,25 @@ static std::string htmlToText(const std::string& html) {
       const size_t cls = tag.find("class=\"");
       std::string klass = cls == std::string::npos ? "" : tag.substr(cls + 7, tag.find('"', cls + 7) - cls - 7);
       if (tag.compare(0, 3, "div") == 0 && !klass.empty()) {
-        // A block starts: poetry/line blocks get a line break, paragraphs a blank line.
+        // A block starts: poetry/line blocks get a line break, paragraphs a blank line, and a
+        // section heading ("s", "s1", "ms", ...) sits alone between blank lines so the pager can
+        // draw it bold.
         const bool poetry = klass[0] == 'q' || klass == "d" || klass == "b";
-        if (!endsWithNewline()) out.push_back('\n');
-        if (!poetry && out.size() >= 2 && out[out.size() - 2] != '\n') out.push_back('\n');
+        const bool heading = (klass[0] == 's' && klass != "sp") || klass.compare(0, 2, "ms") == 0 ||
+                             klass.compare(0, 2, "mr") == 0 || klass == "r";
+        if (poetry) {
+          if (!endsWithNewline()) out.push_back('\n');
+        } else {
+          blankLine();
+        }
+        headingOpen = heading;
       } else if (closing && tag.compare(0, 4, "/div") == 0) {
-        if (!endsWithNewline()) out.push_back('\n');
+        if (headingOpen) {
+          blankLine();
+          headingOpen = false;
+        } else if (!endsWithNewline()) {
+          out.push_back('\n');
+        }
       } else if (klass == "yv-vlbl") {
         const size_t end = html.find('<', i);
         if (end == std::string::npos) break;
@@ -134,7 +175,8 @@ bool fetchChapter(const Source source, const int book, const int chapter, const 
   } else {
     char pid[16];
     bible::passageId(book, chapter, pid, sizeof pid);
-    const std::string url = std::string("https://api.youversion.com/v1/bibles/3034/passages/") + pid + "?format=html";
+    const std::string url = "https://api.youversion.com/v1/bibles/" + std::to_string(youVersionId(source)) +
+                            "/passages/" + pid + "?format=html&include_headings=true";
     status = appnet::getString(url, {{"X-YVP-App-Key", key}, {"Accept", "application/json"}}, body, 40000);
     if (status != 200) {
       error = statusError(status);
@@ -194,12 +236,19 @@ bool fetchVerseOfTheDay(const std::string& key, std::string& passageId, std::str
     error = "Couldn't read the verse of the day.";
     return false;
   }
-  body.clear();
-  status = appnet::getString("https://api.youversion.com/v1/bibles/3034/passages/" + passageId + "?format=text", h,
-                             body, 8000);
-  if (status == 200) {
-    text = appnet::jsonString(body, "content");
-    reference = appnet::jsonString(body, "reference");
+  // The chosen YouVersion translation first (the NIV when selected), else the public-domain BSB.
+  const int preferred = youVersionId(static_cast<Source>(X3APPS.bibleSource));
+  const int ids[2] = {preferred > 0 ? preferred : 3034, 3034};
+  for (int k = 0; k < 2 && text.empty(); ++k) {
+    if (k == 1 && ids[1] == ids[0]) break;
+    body.clear();
+    status = appnet::getString(
+        "https://api.youversion.com/v1/bibles/" + std::to_string(ids[k]) + "/passages/" + passageId + "?format=text", h,
+        body, 8000);
+    if (status == 200) {
+      text = appnet::jsonString(body, "content");
+      reference = appnet::jsonString(body, "reference");
+    }
   }
   if (!imageId.empty()) {
     body.clear();

@@ -102,10 +102,18 @@ const int VERSE_COUNT = sizeof(VERSES) / sizeof(VERSES[0]);
 int todayIndex() { return (bible::dayOfYear() + static_cast<int>(bible::todayNumber() / 10000) * 7) % VERSE_COUNT; }
 
 void setSleepModeCustom() {
+  // Custom sleep screen, and crop (zoom to fill) rather than fit: the verse art is square and the
+  // JPEG converter only scales, so the sleep screen's own cover mode decides fill vs letterbox.
+  bool changed = false;
   if (SETTINGS.sleepScreen != CrossPointSettings::SLEEP_SCREEN_MODE::CUSTOM) {
     SETTINGS.sleepScreen = CrossPointSettings::SLEEP_SCREEN_MODE::CUSTOM;
-    SETTINGS.saveToFile();
+    changed = true;
   }
+  if (SETTINGS.sleepScreenCoverMode != CrossPointSettings::SLEEP_SCREEN_COVER_MODE::CROP) {
+    SETTINGS.sleepScreenCoverMode = CrossPointSettings::SLEEP_SCREEN_COVER_MODE::CROP;
+    changed = true;
+  }
+  if (changed) SETTINGS.saveToFile();
 }
 
 bool writeTextSleepScreen(GfxRenderer& renderer, const char* reference, const char* text, const char* footer) {

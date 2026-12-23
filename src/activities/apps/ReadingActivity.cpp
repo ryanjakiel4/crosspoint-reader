@@ -145,6 +145,7 @@ bool ReadingActivity::haveKey() const {
 }
 
 int ReadingActivity::missingInWindow(int* books, int* chapters, bool* missing) const {
+  const bool keep = scripture::storable(static_cast<scripture::Source>(X3APPS.bibleSource));
   int n = 0;
   for (int d = 0; d <= AHEAD_DAYS; ++d) {
     for (int t = 0; t < 4; ++t) {
@@ -152,7 +153,7 @@ int ReadingActivity::missingInWindow(int* books, int* chapters, bool* missing) c
       chapterOn(t, d, books[i], chapters[i]);
       char path[64];
       cachePath(books[i], chapters[i], path, sizeof path);
-      missing[i] = !Storage.exists(path);
+      missing[i] = keep && !Storage.exists(path);
       n += missing[i];
     }
   }
@@ -315,7 +316,7 @@ const char* ReadingActivity::menuItem(const int i, char* buf, const int cap) con
     case 2:
       return "Mark all four read today";
     case 3:
-      snprintf(buf, cap, "Source: %s", st.bibleSource == 0 ? "ESV" : "BSB via YouVersion");
+      snprintf(buf, cap, "Translation: %s", scripture::sourceMenuLabel(static_cast<scripture::Source>(st.bibleSource)));
       return buf;
     case 4:
       snprintf(buf, cap, "Text size: %s", st.textSize == 0 ? "small" : (st.textSize == 2 ? "large" : "medium"));
@@ -352,7 +353,7 @@ void ReadingActivity::pressMenu() {
         screen = Screen::Today;
         break;
       case 3:
-        st.bibleSource = st.bibleSource == 0 ? 1 : 0;
+        st.bibleSource = (st.bibleSource + 1) % scripture::SOURCE_COUNT;
         st.saveToFile();
         break;
       case 4:
@@ -447,7 +448,7 @@ void ReadingActivity::fetchNow() {
   const auto source = static_cast<scripture::Source>(st.bibleSource);
   if (scripture::fetchChapter(source, book, chapter, source == scripture::ESV ? st.esvKey : st.yvpKey, chapterText,
                               error)) {
-    storeCached(book, chapter);
+    if (scripture::storable(source)) storeCached(book, chapter);
     pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6, UI_10_FONT_ID));
     pager->paginate(chapterText, pages);
     page = 0;
@@ -462,6 +463,11 @@ void ReadingActivity::fetchAhead() {
   screen = Screen::Today;
   if (!haveKey()) {
     snprintf(notice, sizeof notice, "No key yet: see the menu");
+    refreshWhole();
+    return;
+  }
+  if (!scripture::storable(static_cast<scripture::Source>(X3APPS.bibleSource))) {
+    snprintf(notice, sizeof notice, "The NIV licence doesn't allow storing: chapters load when opened");
     refreshWhole();
     return;
   }
@@ -536,13 +542,14 @@ void ReadingActivity::drawToday() {
     }
     char path[64];
     cachePath(book, chapter, path, sizeof path);
-    snprintf(buf, sizeof buf, "%s", Storage.exists(path) ? "stored offline" : "fetch on open");
+    const bool keep = scripture::storable(static_cast<scripture::Source>(X3APPS.bibleSource));
+    snprintf(buf, sizeof buf, "%s", !keep ? "reads live" : (Storage.exists(path) ? "stored offline" : "fetch on open"));
     text(UI_10_FONT_ID, 44, y + 64, buf, !sel);
     y += h + 8;
   }
   text(UI_10_FONT_ID, 28, y + 6, notice, true, true);
   text(UI_10_FONT_ID, 28, c.y + c.height - 26,
-       X3APPS.bibleSource == 0 ? "ESV (c) 2001 Crossway, used by permission" : "Berean Standard Bible via YouVersion");
+       scripture::sourceFooter(static_cast<scripture::Source>(X3APPS.bibleSource)));
 }
 
 void ReadingActivity::drawReader() {

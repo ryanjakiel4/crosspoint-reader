@@ -89,7 +89,8 @@ const char* BibleActivity::menuItem(const int i, char* buf, const int cap) const
     case 1:
       return "Recent passages";
     case 2:
-      snprintf(buf, cap, "Source: %s (switch)", st.bibleSource == 0 ? "ESV" : "BSB via YouVersion");
+      snprintf(buf, cap, "Translation: %s (switch)",
+               scripture::sourceMenuLabel(static_cast<scripture::Source>(st.bibleSource)));
       return buf;
     case 3:
       snprintf(buf, cap, "Text size: %s", st.textSize == 0 ? "small" : (st.textSize == 2 ? "large" : "medium"));
@@ -276,7 +277,7 @@ void BibleActivity::pressMenu() {
         screen = Screen::Recents;
         break;
       case 2:
-        st.bibleSource = st.bibleSource == 0 ? 1 : 0;
+        st.bibleSource = (st.bibleSource + 1) % scripture::SOURCE_COUNT;
         st.saveToFile();
         break;
       case 3:
@@ -470,9 +471,8 @@ void BibleActivity::drawNav() {
   text(UI_10_FONT_ID, 28, y, "Side keys: tap for chapter, hold for book. Left: books, Right: chapters, Select reads.");
   y += 22;
   text(UI_10_FONT_ID, 28, y, "Holding Back returns home.");
-  const char* note =
-      X3APPS.bibleSource == 0 ? "ESV, live from api.esv.org" : "Berean Standard Bible via YouVersion Platform";
-  text(UI_10_FONT_ID, 28, c.y + c.height - 26, note);
+  text(UI_10_FONT_ID, 28, c.y + c.height - 26,
+       scripture::sourceFooter(static_cast<scripture::Source>(X3APPS.bibleSource)));
 }
 
 void BibleActivity::drawReader() {
@@ -512,7 +512,8 @@ void BibleActivity::drawReader() {
       snprintf(buf, sizeof buf, "Page %d of %d", page + 1, static_cast<int>(pages.size()));
     }
     textRight(UI_10_FONT_ID, 456, sy + 6, buf, true, true);
-    text(UI_10_FONT_ID, 24, sy + 6, X3APPS.bibleSource == 0 ? "(ESV)" : "(BSB)");
+    snprintf(buf, sizeof buf, "(%s)", scripture::sourceLabel(static_cast<scripture::Source>(X3APPS.bibleSource)));
+    text(UI_10_FONT_ID, 24, sy + 6, buf);
   }
 }
 

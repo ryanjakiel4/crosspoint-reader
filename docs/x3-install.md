@@ -9,9 +9,9 @@ Wi-Fi transfer, sleep screens) is unchanged.
 ### Scripture
 | App | What it does | Needs |
 | --- | --- | --- |
-| Daily reading | Four tracks (Old Testament, New Testament, Psalms, Proverbs), a chapter a day, each with its own bookmark. Opening the app fetches today's four chapters and the next five days' (24 chapters) onto the SD card whenever any are missing, joining saved Wi-Fi by itself; the menu's first item does the same on demand (S2, then S1). Chapters outside that window are dropped from the card. | Wi-Fi + an ESV API token (free at api.esv.org) **or** a YouVersion app key (free at platform.youversion.com, gives the public-domain Berean Standard Bible) |
-| Bible | Read any chapter: book and chapter pickers, recent passages, text size. Fetched live, not stored. Both readers show verse numbers as small superscripts and ESV section headings in bold. | Same keys as above |
-| Verse of the day | A built-in verse for each day (World English Bible, 38 verses) with favourites. With a YouVersion key: today's YouVersion verse and its art, which can be put on the sleep screen; "Refresh sleep screen daily" does that automatically whenever the device goes to sleep. B4 puts the current built-in verse on the sleep screen as text (works offline). | Optional YouVersion key |
+| Daily reading | Four tracks (Old Testament, New Testament, Psalms, Proverbs), a chapter a day, each with its own bookmark. Opening the app fetches today's four chapters and the next five days' (24 chapters) onto the SD card whenever any are missing, joining saved Wi-Fi by itself; the menu's first item does the same on demand (S2, then S1). Chapters outside that window are dropped from the card. With the NIV selected nothing is stored (YouVersion's terms forbid keeping licensed text): chapters load when opened. | Wi-Fi + an ESV API token (free at api.esv.org) **or** a YouVersion app key (free at platform.youversion.com, gives the public-domain Berean Standard Bible) |
+| Bible | Read any chapter: book and chapter pickers, recent passages, text size. Fetched live, not stored. Translation switch in the menu: ESV, NIV (via YouVersion; accept Biblica's licence once in the YouVersion Platform portal) or BSB. Verse numbers are small superscripts and section headings bold. | ESV token for the ESV; YouVersion key for NIV or BSB |
+| Verse of the day | A built-in verse for each day (World English Bible, 38 verses) with favourites. With a YouVersion key: today's YouVersion verse (in the chosen translation, NIV when selected) and its art, zoomed to fill the screen, which can be put on the sleep screen; "Refresh sleep screen daily" does that automatically whenever the device goes to sleep. B4 puts the current built-in verse on the sleep screen as text (works offline). | Optional YouVersion key |
 | Bible Trivia | 758 multiple-choice questions in six sections, three difficulties, rounds of ten, no repeats until a section is used up, review of missed questions, "Read it" opens the Bible at the reference. | Nothing (Bible lookup needs a key) |
 | Memorize | Rebuild a verse from shuffled word chunks; hints and undo; scored out of 100. | Nothing |
 
@@ -57,7 +57,7 @@ returns to the home screen** from any app.
 
 ### Keys and settings
 - ESV token / YouVersion key: easiest is a text file. Make `x3keys.txt` on the computer with
-  lines `esv=<token>` and/or `youversion=<app key>`, put it at the top level of the SD card
+  lines `esv=<token>` and/or `youversion=<app key>` (optionally `translation=esv|niv|bsb`), put it at the top level of the SD card
   (File Transfer or card reader), then open Apps on the X3: the keys are taken in and the file
   is deleted. They can also be typed in the Bible, Daily reading or Verse menus with the
   on-screen keyboard. Stored in `/.crosspoint/x3apps.json` on the SD card (plain text, like
