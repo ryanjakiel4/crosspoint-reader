@@ -62,7 +62,10 @@ and **holding S2 for half a second always returns to the home screen** from any 
 
 ## Installing on the X3
 
-You need the built firmware (`firmware.bin`, about 5.9 MB) and a USB-C cable. Two ways:
+You need the built firmware (`firmware.bin`, about 5.9 MB) and the X3's magnetic pogo cable.
+The X3 has no USB-C port: the pogo connector is a USB connection, and only the **4-pin** cable
+(5V, GND, D+, D-) carries data; a 2-pin cable only charges, and a charging light proves nothing.
+The X3 must be awake on its home screen to show up as a serial port. Two ways:
 
 ### A. From this Mac with esptool (recommended)
 1. Back up the stock firmware once, so you can always go back (16 MB):
@@ -70,7 +73,10 @@ You need the built firmware (`firmware.bin`, about 5.9 MB) and a USB-C cable. Tw
    pip3 install esptool
    esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 read_flash 0x0 0x1000000 ~/x3-stock-backup.bin
    ```
-   (The port name appears when the X3 is plugged in; `ls /dev/cu.*` lists it.)
+   (Wake the X3 first, snap the pogo cable on, then `ls /dev/cu.*` lists the port. If nothing
+   appears with the device awake, the cable is charge-only. A few X3 units are USB-locked and
+   never expose a serial port; CrossPoint's SD installer route covers those for official builds only.)
+   The backup takes 3-4 minutes; use `--baud 460800` if 921600 stalls.
 2. Flash the app partition:
    ```
    esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write_flash 0x10000 ~/Downloads/crosspoint-x3-apps/firmware.bin
@@ -82,7 +88,7 @@ You need the built firmware (`firmware.bin`, about 5.9 MB) and a USB-C cable. Tw
 3. Unplug and reboot. The home screen shows **Apps** as the third entry.
 
 ### B. From a browser, no Python
-Open https://espressif.github.io/esptool-js/ in Chrome or Edge, plug the X3 in, click Connect
+Wake the X3, attach the 4-pin pogo cable, open https://espressif.github.io/esptool-js/ in Chrome or Edge, click Connect
 and pick its serial port, set the flash address to `0x10000`, choose `firmware.bin`, and press
 Program. (CrossPoint's built-in OTA only installs official GitHub releases, so it cannot pick up
 this fork's build.)
