@@ -49,8 +49,11 @@ Stacker and Bricks need a ~15 Hz refresh; the X3 panel's fast refresh is about 3
 Cribbage and Dynasties are portable but not done yet.
 
 ### Controls
-Two rockers: B1|B2 on the left, B3|B4 on the right. S1 is always Select/OK, S2 is Back or Menu,
-and **holding S2 for half a second always returns to the home screen** from any app.
+The apps use the buttons the same way stock CrossPoint does. First rocker: Back | Select (whichever
+order you set in CrossPoint's Settings, the hint strip follows it). Second rocker: Left | Right,
+which is up/down in lists and on boards. The two side keys are each app's own pair (previous/next
+chapter, page, cursor along a row of cards); they never select. **Holding Back for half a second
+returns to the home screen** from any app.
 
 ### Keys and settings
 - ESV token / YouVersion key: easiest is a text file. Make `x3keys.txt` on the computer with

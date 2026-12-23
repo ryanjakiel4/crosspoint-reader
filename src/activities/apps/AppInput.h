@@ -3,12 +3,16 @@
 
 class MappedInputManager;
 
-// Per-frame view of the X3's six game keys: the four front buttons by physical position (two
-// rockers, B1|B2 and B3|B4) and the two side keys (S1 upper, S2 lower). Adds auto-repeat and a
-// one-shot long press on top of MappedInputManager's edges; timings match the X3 Sim.
+// Per-frame view of the X3's six game keys, named by the role CrossPoint itself gives them so the
+// apps feel like the stock UI: S2 is the front Back button and S1 the front Select button (the
+// first rocker), B3|B4 are the second rocker (Left|Right, which stock lists use as up/down), and
+// B1|B2 are the two side keys (top|bottom), which each app uses for its own pair of actions. The
+// names come from the X3 Sim, where the keys were laid out differently; the aliases say what they
+// are now. Adds auto-repeat and a one-shot long press on top of MappedInputManager's edges.
 class AppInput {
  public:
   enum Key : uint8_t { B1, B2, B3, B4, S1, S2, COUNT };
+  static constexpr Key SIDE_TOP = B1, SIDE_BOTTOM = B2, LEFT = B3, RIGHT = B4, SELECT = S1, BACK = S2;
   static constexpr unsigned long LONG_MS = 500;
   static constexpr unsigned long REPEAT_DELAY_MS = 300;
   static constexpr unsigned long REPEAT_INTERVAL_MS = 110;

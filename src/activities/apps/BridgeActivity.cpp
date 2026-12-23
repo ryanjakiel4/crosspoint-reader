@@ -514,7 +514,7 @@ void BridgeActivity::drawTitle() {
   drawMenuRow(Rect{36, y + 112, W - 72, 44}, "Exit to home", nullptr, titleRow == 2);
   y += 180;
   textCentered(UI_10_FONT_ID, Rect{0, y, W, 20}, "Duplicate-style scoring each deal, vulnerability rotates.");
-  textCentered(UI_10_FONT_ID, Rect{0, y + 22, W, 20}, "When you declare you play dummy's cards too (B1/B2, S1).");
+  textCentered(UI_10_FONT_ID, Rect{0, y + 22, W, 20}, "When you declare you play dummy's cards too (side keys, Select).");
   textCentered(UI_10_FONT_ID, Rect{0, y + 44, W, 20}, "When North declares you are dummy and the bot plays both.");
   char buf[48];
   const X3AppsStore& st = X3APPS;
@@ -650,7 +650,7 @@ void BridgeActivity::drawBidPicker() {
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 76, in.width, 20}, buf);
   snprintf(buf, sizeof buf, "%d HCP in your hand", bridge::ai::hcp(deal.hands[0]));
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 98, in.width, 20}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 122, in.width, 20}, "B1/B2 step, B3/B4 a level, S1 bids");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 122, in.width, 20}, "Side keys step, Left/Right a level, Select bids");
 }
 
 void BridgeActivity::drawAuction(const bool overlayPanel) {
@@ -714,7 +714,7 @@ void BridgeActivity::drawDealOver() {
   snprintf(buf, sizeof buf, "NS %d  |  EW %d", totals[0], totals[1]);
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 12 + fontH(), in.width, fontH()}, buf);
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 90, in.width, 20},
-               dealNumber >= dealsSetting ? "S1: see results" : "S1: next deal");
+               dealNumber >= dealsSetting ? "Select: see results" : "Select: next deal");
 }
 
 void BridgeActivity::drawGameOver() {
@@ -732,5 +732,5 @@ void BridgeActivity::drawGameOver() {
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10, in.width, fontH()}, buf, true, true);
   snprintf(buf, sizeof buf, "%d deals", dealsSetting);
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 14 + fontH(), in.width, fontH()}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "S1: new game  |  S2: menu");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "Select: new game  |  Back: menu");
 }

@@ -149,7 +149,7 @@ void MinesActivity::finishMove(const bool hitMine) {
   if (hitMine) {
     status = Status::Lost;
     elapsedMs = millis() - startMs;
-    snprintf(message, sizeof message, "Boom. S1 for a new game.");
+    snprintf(message, sizeof message, "Boom. Select for a new game.");
     return;
   }
   if (revealed == count() - mineCount) {
@@ -325,8 +325,8 @@ void MinesActivity::draw() {
   }
   const Rect c = content();
   const char* line = message[0]                ? message
-                     : status == Status::Ready ? "S1 opens a cell: the first is always safe"
-                                               : "S1 reveal / chord · S2 flag · hold S1 menu";
+                     : status == Status::Ready ? "Select opens a cell: the first is always safe"
+                                               : "Select reveals / chords · Back flags · hold Select for menu";
   textCentered(UI_10_FONT_ID, Rect{c.x, b.y + b.height + 10, c.width, 26}, line);
   if (phase == Phase::Menu) {
     const char* items[MENU_COUNT] = {"Resume", "New game", "Difficulty", "Exit to apps"};

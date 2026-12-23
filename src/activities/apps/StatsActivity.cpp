@@ -152,6 +152,6 @@ void StatsActivity::draw() {
   textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 28, c.width, 20}, buf);
   if (confirmReset) {
     const Rect in = panel(380, 120, "Reset every stat?");
-    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 10, in.width, 20}, "S1 resets, S2 keeps them.");
+    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 10, in.width, 20}, "Select resets, Back keeps them.");
   }
 }

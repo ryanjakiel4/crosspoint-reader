@@ -270,7 +270,7 @@ void FourRowActivity::draw() {
   }
   renderer.drawRect(b.x - 2, b.y - 2, b.width + 4, b.height + 4, 4, true);
   textCentered(UI_12_FONT_ID, Rect{c.x, b.y + b.height + 14, c.width, 30}, message, true, true);
-  textCentered(UI_10_FONT_ID, Rect{c.x, b.y + b.height + 48, c.width, 24}, "B1/B2 move · S1 drop · B3 undo");
+  textCentered(UI_10_FONT_ID, Rect{c.x, b.y + b.height + 48, c.width, 24}, "Side keys move · Select drops · Left undoes");
   if (phase == Phase::Menu) {
     const char* items[MENU_COUNT] = {"Resume", "Undo move", "New game", "Exit to apps"};
     const Rect in = panel(340, 60 + MENU_COUNT * 60, "Paused");

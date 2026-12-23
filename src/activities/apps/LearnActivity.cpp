@@ -594,7 +594,7 @@ void LearnActivity::drawHome() {
   }
   y += 10;
   char buf[48];
-  snprintf(buf, sizeof buf, "Level %d of 3  (B1 / B2 change)", level);
+  snprintf(buf, sizeof buf, "Level %d of 3  (side keys change)", level);
   text(UI_12_FONT_ID, 28, y, buf, true, true);
   y += 30;
   snprintf(buf, sizeof buf, "Stickers earned: %d", X3APPS.learnStickers);
@@ -631,8 +631,8 @@ void LearnActivity::drawCount() {
     renderer.drawRect(28 + half + 16, y, half, 220, countKind == 2 && picked == 1 ? 5 : 2, true);
     drawDots(countB, 36 + half + 16, y + 10, half - 16, 200);
     if (countKind == 2) {
-      text(SMALL_FONT_ID, 34, y + 4, "B1");
-      text(SMALL_FONT_ID, 34 + half + 16, y + 4, "B2");
+      text(SMALL_FONT_ID, 34, y + 4, "top side key");
+      text(SMALL_FONT_ID, 34 + half + 16, y + 4, "bottom side key");
     }
     y += 260;
   } else {
@@ -764,5 +764,5 @@ void LearnActivity::drawDone() {
   textCentered(UI_12_FONT_ID, Rect{0, y, c.width, 24}, "You earned a sticker!");
   Item it{static_cast<uint8_t>((X3APPS.learnStickers * 7 + 3) % 8), 0, true, 0};
   drawShape(it, c.width / 2, y + 100, 90);
-  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "S1 again  |  S2 back");
+  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "Select again  |  Back");
 }

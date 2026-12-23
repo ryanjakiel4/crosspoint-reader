@@ -555,7 +555,7 @@ void WizardActivity::drawTrumpPickPanel() {
     cards::drawSuit(renderer, s, x + cell / 2, in.y + cell / 2, 30, s != trumpPick);
   }
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + cell + 8, in.width, 20}, cards::suitName(trumpPick), true, true);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + cell + 30, in.width, 20}, "B1/B2 choose  |  S1 confirm");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + cell + 30, in.width, 20}, "Side keys choose  |  Select confirms");
 }
 
 void WizardActivity::drawBidPanel() {
@@ -567,7 +567,7 @@ void WizardActivity::drawBidPanel() {
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 54, in.width, 20}, buf);
   snprintf(buf, sizeof buf, "Bids so far total %d", round.bidTotal());
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 76, in.width, 20}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "B1/B2 change  |  S1 bid");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "Side keys change  |  Select bids");
 }
 
 void WizardActivity::drawBidsSoFar() {
@@ -634,7 +634,7 @@ void WizardActivity::drawRoundOver() {
     textRight(UI_12_FONT_ID, in.x + in.width, y, buf, true, true);
     y += rowH;
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, match.isOver() ? "S1: see results" : "S1: next round");
+  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, match.isOver() ? "Select: see results" : "Select: next round");
 }
 
 void WizardActivity::drawGameOver() {
@@ -661,5 +661,5 @@ void WizardActivity::drawGameOver() {
     textRight(UI_12_FONT_ID, in.x + in.width, y, buf, true, true);
     y += rowH;
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, "S1: new game  |  S2: menu");
+  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, "Select: new game  |  Back: menu");
 }

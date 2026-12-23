@@ -446,7 +446,7 @@ void LettersActivity::drawHome() {
   y += 10;
   snprintf(buf, sizeof buf, "Letters for the quiz and memory: %s", SETS[letterSet]);
   text(UI_12_FONT_ID, 28, y, buf, true, true);
-  text(UI_10_FONT_ID, 28, y + 26, "B1 / B2 change the set. Tricky ones are the letters missed before.");
+  text(UI_10_FONT_ID, 28, y + 26, "Side keys change the set. Tricky ones are the letters missed before.");
   int tricky = 0;
   for (int i = 0; i < 26; ++i) tricky += X3APPS.letterMisses[i] > 0;
   snprintf(buf, sizeof buf, "Tricky letters right now: %d", tricky);
@@ -551,6 +551,6 @@ void LettersActivity::drawMemory() {
     char buf[32];
     snprintf(buf, sizeof buf, "%d turns", memTurns);
     textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10, in.width, fontH()}, buf, true, true);
-    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 50, in.width, 20}, "S1 again  |  S2 back");
+    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 50, in.width, 20}, "Select again  |  Back");
   }
 }

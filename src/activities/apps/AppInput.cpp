@@ -5,18 +5,13 @@
 void AppInput::update(const MappedInputManager& in, const unsigned long nowMs) {
   now = nowMs;
   pressedBits = releasedBits = heldBits = repeatBits = longBits = suppressedBits = 0;
+  using B = MappedInputManager::Button;
+  static constexpr B ROLE[COUNT] = {B::Up, B::Down, B::Left, B::Right, B::Confirm, B::Back};
   for (uint8_t k = 0; k < COUNT; ++k) {
-    bool down, up, held;
-    if (k < S1) {
-      down = in.wasFrontPressed(k);
-      up = in.wasFrontReleased(k);
-      held = in.isFrontPressed(k);
-    } else {
-      const auto b = k == S1 ? MappedInputManager::Button::Up : MappedInputManager::Button::Down;
-      down = in.wasPressed(b);
-      up = in.wasReleased(b);
-      held = in.isPressed(b);
-    }
+    const B b = ROLE[k];
+    const bool down = in.wasPressed(b);
+    const bool up = in.wasReleased(b);
+    const bool held = in.isPressed(b);
     const uint8_t bit = 1u << k;
     if (down) {
       pressedBits |= bit;

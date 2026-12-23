@@ -53,7 +53,7 @@ void MathActivity::onEnter() {
 
 const char* MathActivity::subtitle() const {
   static char buf[48];
-  if (phase == Phase::Setup) return "Rounds of ten, answer with B1 to B4";
+  if (phase == Phase::Setup) return "Rounds of ten; answer with the side keys and the right rocker";
   snprintf(buf, sizeof buf, "%s  |  %d of %d right", modeLabel(mode), right, asked);
   return buf;
 }
@@ -480,5 +480,5 @@ void MathActivity::drawDone() {
   const X3AppsStore& st = X3APPS;
   if (st.mathBest[mode] == right && right > 0)
     textCentered(UI_12_FONT_ID, Rect{0, y + 30, c.width, 24}, "New best!", true, true);
-  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "S1 again  |  S2 menu");
+  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "Select again  |  Back: menu");
 }

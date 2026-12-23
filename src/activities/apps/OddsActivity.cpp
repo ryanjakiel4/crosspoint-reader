@@ -542,7 +542,7 @@ void OddsActivity::draw() {
     renderer.drawRect(c.x + 150, y0 + 16, c.width - 170, 18, 2, true);
     renderer.fillRect(c.x + 150, y0 + 16, (c.width - 170) * value / 100, 18, true);
     textCentered(UI_10_FONT_ID, Rect{c.x + 150, y0 + 38, c.width - 170, 20},
-                 "Left rocker ±1 · right rocker ±10 · S1 locks in");
+                 "Side keys ±1 · Left/Right ±10 · Select locks in");
   } else {
     // 0-100% scale with the answer and everyone's guesses.
     const int sx0 = c.x + 40, sx1 = c.x + c.width - 40, sy = y0 + 40;

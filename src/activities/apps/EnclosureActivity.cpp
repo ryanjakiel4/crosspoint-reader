@@ -327,8 +327,8 @@ void EnclosureActivity::draw() {
   if (phase == Phase::Playing) axiom::brackets(renderer, toX(game->points[cursor].x), toY(game->points[cursor].y), 17);
   const char* status = message[0]         ? message
                        : isComputerTurn() ? "The computer is choosing a line…"
-                       : selected < 0     ? "S1 selects a point to start a line."
-                                          : "Move to a second point and press S1 (S2 cancels).";
+                       : selected < 0     ? "Select picks a point to start a line."
+                                          : "Move to a second point and press Select (Back cancels).";
   textCentered(UI_10_FONT_ID, Rect{c.x, c.y + bh + 24, c.width, 24}, status);
   if (phase == Phase::Menu) {
     const char* items[MENU_COUNT] = {"Resume", "Undo", "New game", "Exit to apps"};

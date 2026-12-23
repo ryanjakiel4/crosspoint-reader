@@ -563,7 +563,7 @@ void TriviaActivity::drawQuestion() {
     std::string fact(q.fact);
     fp.draw(fact, 0, 24, y);
   } else {
-    text(UI_10_FONT_ID, 24, y, "Answer with B1, B2, B3 or B4.");
+    text(UI_10_FONT_ID, 24, y, "Answer with the top side key, bottom side key, Left or Right.");
   }
 }
 
@@ -594,7 +594,7 @@ void TriviaActivity::drawEnd() {
   } else {
     textCentered(UI_12_FONT_ID, Rect{0, y, c.width, 24}, "Nothing missed. Well done!");
   }
-  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "S1 play again  |  S2 home");
+  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "Select: play again  |  Back: home");
 }
 
 void TriviaActivity::drawProgress() {
@@ -629,7 +629,7 @@ void TriviaActivity::drawProgress() {
   y += 28;
   snprintf(buf, sizeof buf, "Best round: %d of 10", st.triviaBest);
   text(UI_12_FONT_ID, 28, y, buf);
-  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "S2 back");
+  textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height - 30, c.width, 20}, "Back");
 }
 
 void TriviaActivity::drawMenu() {

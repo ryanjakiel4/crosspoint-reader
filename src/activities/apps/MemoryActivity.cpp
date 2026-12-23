@@ -280,7 +280,7 @@ void MemoryActivity::drawSetup() {
     textCentered(UI_10_FONT_ID, Rect{0, y, c.width, 20}, buf);
   }
   textCentered(UI_10_FONT_ID, Rect{0, y + 24, c.width, 20},
-               "Rockers move, S1 flips. A mismatch turns back after a moment.");
+               "Side keys and Left/Right move, Select flips. A mismatch turns back after a moment.");
 }
 
 void MemoryActivity::drawGame() {
@@ -325,5 +325,5 @@ void MemoryActivity::drawOver() {
     snprintf(buf, sizeof buf, "%d turns for %d pairs", turns, count / 2);
   }
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10, in.width, fontH()}, buf, true, true);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 70, in.width, 20}, "S1: new game  |  S2: exit");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 70, in.width, 20}, "Select: new game  |  Back: exit");
 }

@@ -225,7 +225,7 @@ void SudokuActivity::draw() {
   if (phase == Phase::Won) {
     const Rect in = panel(360, 150, "Solved!");
     textCentered(UI_12_FONT_ID, Rect{in.x, in.y, in.width, in.height / 2}, "Every row, column and box checks out.");
-    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + in.height / 2, in.width, in.height / 2}, "S1 new puzzle · S2 exit");
+    textCentered(UI_10_FONT_ID, Rect{in.x, in.y + in.height / 2, in.width, in.height / 2}, "Select: new puzzle · Back: exit");
   }
 }
 

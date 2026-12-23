@@ -424,5 +424,5 @@ void CheckersActivity::drawMenu() {
 void CheckersActivity::drawOver() {
   const Rect in = panel(380, 130, "Game over");
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 6, in.width, fontH()}, message, true, true);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 50, in.width, 20}, "S1: new game  |  S2: exit");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 50, in.width, 20}, "Select: new game  |  Back: exit");
 }

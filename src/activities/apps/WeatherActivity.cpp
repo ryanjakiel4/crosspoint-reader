@@ -100,7 +100,7 @@ void WeatherActivity::onEnter() {
   screen = Screen::Now;
   if (!haveForecast) loadCache();
   if (X3APPS.weatherZip.empty()) {
-    snprintf(notice, sizeof notice, "Set a ZIP code in the menu (S2)");
+    snprintf(notice, sizeof notice, "Set a ZIP code in the menu (Back)");
   } else if (!haveForecast || time(nullptr) - fetchedAt > 3600) {
     withWifi(false);
   }
@@ -638,7 +638,7 @@ void WeatherActivity::drawNow() {
     textCentered(UI_12_FONT_ID, Rect{0, c.y + c.height / 2 - 40, c.width, 24},
                  X3APPS.weatherZip.empty() ? "No place set yet." : "No forecast yet.", true, true);
     textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height / 2 - 10, c.width, 20},
-                 X3APPS.weatherZip.empty() ? "S1 enters a ZIP code." : "S1 fetches it.");
+                 X3APPS.weatherZip.empty() ? "Select enters a ZIP code." : "Select fetches it.");
     text(UI_10_FONT_ID, 24, c.y + c.height - 30, notice, true, true);
     return;
   }

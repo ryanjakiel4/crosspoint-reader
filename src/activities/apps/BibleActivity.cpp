@@ -382,7 +382,7 @@ void BibleActivity::openReader() {
       if (result.isCancelled) {
         fetchPending = false;
         load = Load::Failed;
-        error = "No connection. Join Wi-Fi and press S1 to retry.";
+        error = "No connection. Join Wi-Fi and press Select to retry.";
         refreshWhole();
       }
       // Otherwise onEnter() runs the pending fetch.
@@ -467,9 +467,9 @@ void BibleActivity::drawNav() {
   }
   renderer.drawRect(28, y - 36 * 6 - 46, 424, 36 * 6 + 46, 2, true);
   y += 14;
-  text(UI_10_FONT_ID, 28, y, "Tap B1/B2: chapter, hold: book. B3 books, B4 chapters, S1 read.");
+  text(UI_10_FONT_ID, 28, y, "Side keys: tap for chapter, hold for book. Left: books, Right: chapters, Select reads.");
   y += 22;
-  text(UI_10_FONT_ID, 28, y, "Holding S2 returns home.");
+  text(UI_10_FONT_ID, 28, y, "Holding Back returns home.");
   const char* note =
       X3APPS.bibleSource == 0 ? "ESV, live from api.esv.org" : "Berean Standard Bible via YouVersion Platform";
   text(UI_10_FONT_ID, 28, c.y + c.height - 26, note);
@@ -507,7 +507,7 @@ void BibleActivity::drawReader() {
   renderer.fillRect(24, sy, 432, 2, true);
   if (load == Load::Loaded) {
     if (page + 1 == static_cast<int>(pages.size())) {
-      snprintf(buf, sizeof buf, "End of chapter: B2 or B4 for the next");
+      snprintf(buf, sizeof buf, "End of chapter: Right or the bottom side key for the next");
     } else {
       snprintf(buf, sizeof buf, "Page %d of %d", page + 1, static_cast<int>(pages.size()));
     }

@@ -104,7 +104,7 @@ void MemorizeActivity::start(const int v) {
 void MemorizeActivity::place() {
   if (bankCount == 0) return;
   if (wrongPending) {
-    snprintf(message, sizeof message, "Press B3 to undo the wrong piece first.");
+    snprintf(message, sizeof message, "Press Left to undo the wrong piece first.");
     return;
   }
   const int idx = bank[bankCursor];
@@ -124,7 +124,7 @@ void MemorizeActivity::place() {
   } else {
     wrongPending = true;
     ++mistakes;
-    snprintf(message, sizeof message, "Not quite. B3 to undo (-10)");
+    snprintf(message, sizeof message, "Not quite. Left undoes (-10)");
   }
   if (bankCursor >= bankCount) bankCursor = bankCount ? bankCount - 1 : 0;
 }
@@ -231,7 +231,7 @@ void MemorizeActivity::drawPick() {
   int y = c.y + 10;
   renderer.drawText(NOTOSANS_18_FONT_ID, 28, y, "Memorize", true, EpdFontFamily::BOLD);
   y += lineHeight(NOTOSANS_18_FONT_ID) + 4;
-  text(UI_10_FONT_ID, 28, y, "Rebuild each verse word by word. B1 picks one at random.");
+  text(UI_10_FONT_ID, 28, y, "Rebuild each verse word by word. The top side key picks one at random.");
   y += 30;
   const int rowH = 44, visible = 11;
   int start = listRow - 5;
@@ -330,5 +330,5 @@ void MemorizeActivity::drawDone() {
   (void)end;
   snprintf(buf, sizeof buf, "- %s (WEB)", votd::VERSES[verse].ref);
   text(UI_12_FONT_ID, 40, y + 262, buf, true, true);
-  textCentered(UI_10_FONT_ID, Rect{0, y + 316, c.width, 20}, "S1 next verse  |  B3 retry  |  B4 random");
+  textCentered(UI_10_FONT_ID, Rect{0, y + 316, c.width, 20}, "Select: next verse  |  Left: retry  |  Right: random");
 }

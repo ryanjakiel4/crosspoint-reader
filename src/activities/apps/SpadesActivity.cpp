@@ -567,7 +567,7 @@ void SpadesActivity::drawBidPanel() {
     snprintf(buf, sizeof buf, "North bids after you");
   }
   textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 76, in.width, 20}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "B1/B2 change  |  S1 bid");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "Side keys change  |  Select bids");
 }
 
 void SpadesActivity::drawBidsSoFar() {
@@ -661,7 +661,7 @@ void SpadesActivity::drawHandOver() {
     }
     y += rowH / 2;
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, y, in.width, 20}, match.isOver() ? "S1: see results" : "S1: next hand");
+  textCentered(UI_10_FONT_ID, Rect{in.x, y, in.width, 20}, match.isOver() ? "Select: see results" : "Select: next hand");
 }
 
 void SpadesActivity::drawGameOver() {
@@ -672,5 +672,5 @@ void SpadesActivity::drawGameOver() {
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10, in.width, fontH()}, buf, true, true);
   snprintf(buf, sizeof buf, "%d hands", match.handNumber);
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10 + fontH() + 4, in.width, fontH()}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "S1: new game  |  S2: menu");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "Select: new game  |  Back: menu");
 }

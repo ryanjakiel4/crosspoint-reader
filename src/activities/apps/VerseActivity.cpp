@@ -224,7 +224,7 @@ void VerseActivity::fetchYouVersion(const bool art) {
       snprintf(notice, sizeof notice, "%s", yvError.c_str());
     } else {
       snprintf(notice, sizeof notice, "%s",
-               imageUrl.empty() ? "No art today" : "B4 puts today's art on the sleep screen");
+               imageUrl.empty() ? "No art today" : "Right puts today's art on the sleep screen");
     }
   }
   refreshWhole();
@@ -304,7 +304,7 @@ void VerseActivity::drawFavorites() {
   y += lineHeight(NOTOSANS_18_FONT_ID) + 10;
   if (n == 0) {
     textCentered(UI_12_FONT_ID, Rect{0, c.y + c.height / 2 - 30, c.width, 24}, "No favourites yet.");
-    textCentered(UI_12_FONT_ID, Rect{0, c.y + c.height / 2, c.width, 24}, "Press S1 on a verse to star it.");
+    textCentered(UI_12_FONT_ID, Rect{0, c.y + c.height / 2, c.width, 24}, "Press Select on a verse to star it.");
     return;
   }
   const int rowH = 96, visible = 5;

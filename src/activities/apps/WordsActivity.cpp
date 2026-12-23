@@ -218,7 +218,7 @@ void WordsActivity::draw() {
     char buf[48];
     snprintf(buf, sizeof buf, "Reviewed %d today.", reviewed);
     textCentered(UI_12_FONT_ID, Rect{x, y0 + h / 2, w, 24}, buf);
-    textCentered(UI_12_FONT_ID, Rect{x, y0 + h / 2 + 30, w, 24}, "S1 to study ahead.");
+    textCentered(UI_12_FONT_ID, Rect{x, y0 + h / 2 + 30, w, 24}, "Select to study ahead.");
     return;
   }
   const Vocab& v = DECK[queue[0]];
@@ -243,7 +243,7 @@ void WordsActivity::draw() {
     std::string e = std::string("\"") + v.example + "\"";
     ex.draw(e, 0, x + 20, y);
   } else {
-    textCentered(UI_12_FONT_ID, Rect{x, y + 40, w, 24}, "Recall the meaning, then press S1");
+    textCentered(UI_12_FONT_ID, Rect{x, y + 40, w, 24}, "Recall the meaning, then press Select");
   }
   text(UI_10_FONT_ID, 28, c.y + c.height - 30, lastRating, true, true);
 }

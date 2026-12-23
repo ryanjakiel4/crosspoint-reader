@@ -408,7 +408,7 @@ void ReadingActivity::withWifi(const bool ahead) {
       fetchPending = aheadPending = false;
       if (!ahead) {
         load = Load::Failed;
-        error = "No connection. Join Wi-Fi and press S1 to retry.";
+        error = "No connection. Join Wi-Fi and press Select to retry.";
       } else {
         snprintf(notice, sizeof notice, "No Wi-Fi: chapters fetch when opened");
         screen = Screen::Today;
@@ -514,7 +514,7 @@ void ReadingActivity::drawToday() {
   int y = c.y + 10;
   renderer.drawText(NOTOSANS_18_FONT_ID, 28, y, "Today's reading", true, EpdFontFamily::BOLD);
   y += lineHeight(NOTOSANS_18_FONT_ID) + 6;
-  text(UI_10_FONT_ID, 28, y, "A chapter from each track every day. B1/B2 move a bookmark, S1 reads.");
+  text(UI_10_FONT_ID, 28, y, "A chapter from each track every day. Side keys move a bookmark, Select reads.");
   y += 30;
   char ref[40], buf[64];
   for (int t = 0; t < 4; ++t) {
@@ -577,7 +577,7 @@ void ReadingActivity::drawReader() {
   if (load == Load::Loaded) {
     snprintf(buf, sizeof buf, "Page %d of %d", page + 1, static_cast<int>(pages.size()));
     textRight(UI_10_FONT_ID, 456, sy + 6, buf, true, true);
-    text(UI_10_FONT_ID, 24, sy + 6, readToday(track) ? "Read today" : "S1 when finished");
+    text(UI_10_FONT_ID, 24, sy + 6, readToday(track) ? "Read today" : "Select when finished");
   }
 }
 

@@ -51,8 +51,10 @@ void X3AppActivity::render(RenderLock&&) {
   GUI.drawHeader(renderer, Rect{0, m.topPadding, renderer.getScreenWidth(), m.headerHeight}, title(), subtitle(),
                  false);
   draw();
-  GUI.drawButtonHints(renderer, k.b1, k.b2, k.b3, k.b4);
-  GUI.drawSideButtonHints(renderer, k.s1, k.s2);
+  // Front strip in the user's configured order (Back, Select, Left, Right); side strip top/bottom.
+  const auto front = mappedInput.mapFrontLabels(k.s2, k.s1, k.b3, k.b4);
+  GUI.drawButtonHints(renderer, front.btn1, front.btn2, front.btn3, front.btn4);
+  GUI.drawSideButtonHints(renderer, k.b1, k.b2);
   if (dirtyAll || dw == 0) {
     renderer.displayBuffer(HalDisplay::FAST_REFRESH);
   } else {

@@ -528,8 +528,8 @@ void SpiderActivity::drawSetup() {
   }
   textCentered(UI_10_FONT_ID, Rect{0, y + 24, 480, 20}, buf);
   textCentered(UI_10_FONT_ID, Rect{0, y + 50, 480, 20},
-               "B1/B2 move between runs that can move, S1 picks up and places,");
-  textCentered(UI_10_FONT_ID, Rect{0, y + 70, 480, 20}, "B3 hint, B4 deals a row, hold S1 to undo.");
+               "Side keys move between runs that can move, Select picks up and places,");
+  textCentered(UI_10_FONT_ID, Rect{0, y + 70, 480, 20}, "Left hints, Right deals a row, hold Select to undo.");
 }
 
 void SpiderActivity::drawTable() {
@@ -640,5 +640,5 @@ void SpiderActivity::drawOver() {
   snprintf(buf, sizeof buf, "Wins so far: %d", X3APPS.spiderWins);
   textCentered(UI_12_FONT_ID,
                Rect{in.x, in.y + 14 + 2 * lineHeight(UI_12_FONT_ID), in.width, lineHeight(UI_12_FONT_ID)}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "S1: new game  |  S2: exit");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 100, in.width, 20}, "Select: new game  |  Back: exit");
 }

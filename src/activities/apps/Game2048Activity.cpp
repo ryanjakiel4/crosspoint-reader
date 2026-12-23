@@ -183,6 +183,6 @@ void Game2048Activity::draw() {
     snprintf(msg, sizeof msg, "Score %lu", static_cast<unsigned long>(score));
     textCentered(UI_12_FONT_ID, Rect{in.x, in.y, in.width, in.height / 2}, msg, true, true);
     textCentered(UI_10_FONT_ID, Rect{in.x, in.y + in.height / 2, in.width, in.height / 2},
-                 over ? "S1 new game" : "S1 keep going · S2 exit");
+                 over ? "Select: new game" : "Select keeps going · Back exits");
   }
 }

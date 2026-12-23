@@ -257,7 +257,7 @@ void HeartsActivity::togglePick() {
     snprintf(message, sizeof message, "Already 3 picked: unpick one first");
   }
   if (picks.count() == 3) {
-    snprintf(message, sizeof message, "B4 passes these 3 to %s", cards::SEAT_NAMES[hearts::passTarget(hand.pass, 0)]);
+    snprintf(message, sizeof message, "Right passes these 3 to %s", cards::SEAT_NAMES[hearts::passTarget(hand.pass, 0)]);
   }
   refreshWhole();
 }
@@ -509,7 +509,7 @@ void HeartsActivity::drawPassPanel() {
       cards::drawEmptySlot(renderer, x, in.y, cw, ch);
     }
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + ch + 6, in.width, 20}, "S1 picks  |  B4 passes");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + ch + 6, in.width, 20}, "Select picks  |  Right passes");
 }
 
 void HeartsActivity::drawScores() {
@@ -590,7 +590,7 @@ void HeartsActivity::drawHandOver() {
     textRight(UI_12_FONT_ID, in.x + in.width, y, buf);
     y += rowH;
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, match.isOver() ? "S1: see results" : "S1: next hand");
+  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, match.isOver() ? "Select: see results" : "Select: next hand");
 }
 
 void HeartsActivity::drawGameOver() {
@@ -617,5 +617,5 @@ void HeartsActivity::drawGameOver() {
     textRight(UI_12_FONT_ID, in.x + in.width, y, buf, true, true);
     y += rowH;
   }
-  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, "S1: new game  |  S2: menu");
+  textCentered(UI_10_FONT_ID, Rect{in.x, y + 8, in.width, 20}, "Select: new game  |  Back: menu");
 }

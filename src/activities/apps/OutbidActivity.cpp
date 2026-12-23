@@ -423,13 +423,13 @@ void OutbidActivity::draw() {
       textCentered(UI_10_FONT_ID, Rect{r.x, r.y + 22, r.width, 20}, buf, true, true);
     }
     textCentered(UI_10_FONT_ID, Rect{panelRect.x, panelRect.y + 244, panelRect.width, 24},
-                 "Left rocker ±1 · right rocker ±5 (hold to run) · S1 locks in");
+                 "Side keys ±1 · Left/Right ±5 (hold to run) · Select locks in");
   } else if (shown == Phase::Pass) {
     textCentered(UI_12_FONT_ID, Rect{panelRect.x, panelRect.y + 40, panelRect.width, 30}, "Player 1 is locked in.",
                  true, true);
     textCentered(UI_10_FONT_ID, Rect{panelRect.x, panelRect.y + 80, panelRect.width, 26},
                  "Their bid is hidden. Pass the device to Player 2.");
-    textCentered(UI_10_FONT_ID, Rect{panelRect.x, panelRect.y + 110, panelRect.width, 26}, "S1 when Player 2 has it.");
+    textCentered(UI_10_FONT_ID, Rect{panelRect.x, panelRect.y + 110, panelRect.width, 26}, "Select when Player 2 has it.");
   } else {
     snprintf(buf, sizeof buf, "Round %d reveal", played);
     textCentered(UI_12_FONT_ID, Rect{panelRect.x, panelRect.y + 8, panelRect.width, 30}, buf, true, true);

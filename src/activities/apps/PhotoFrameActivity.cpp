@@ -294,7 +294,7 @@ void PhotoFrameActivity::draw() {
     textCentered(UI_12_FONT_ID, Rect{0, c.y + c.height / 2 - 40, c.width, 24}, "No photos yet", true, true);
     textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height / 2 - 6, c.width, 20},
                  "Copy BMP, JPEG or PNG files into /Photos on the SD card,");
-    textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height / 2 + 16, c.width, 20}, "then press S1 to rescan.");
+    textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height / 2 + 16, c.width, 20}, "then press Select to rescan.");
     textCentered(UI_10_FONT_ID, Rect{0, c.y + c.height / 2 + 50, c.width, 20},
                  "Tip: the sleep screen can also show a random image from /sleep.");
     return;

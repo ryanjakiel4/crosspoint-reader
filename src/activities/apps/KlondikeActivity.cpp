@@ -362,7 +362,7 @@ void KlondikeActivity::afterChange() {
   } else {
     Spot s[60];
     if (game().stops(s, 60) <= 1 && game().stockN == 0 && game().wasteN == 0) {
-      snprintf(message, sizeof message, "No moves left: S2 for menu");
+      snprintf(message, sizeof message, "No moves left: Back for menu");
     }
   }
   refreshWhole();
@@ -485,8 +485,8 @@ void KlondikeActivity::drawSetup() {
     textCentered(UI_10_FONT_ID, Rect{0, y, 480, 20}, "Random deals: some cannot be won.");
   }
   textCentered(UI_10_FONT_ID, Rect{0, y + 26, 480, 20},
-               "B1/B2 move between places that can move, S1 picks up and places,");
-  textCentered(UI_10_FONT_ID, Rect{0, y + 46, 480, 20}, "B3 sends a card up, B4 draws, hold S1 to undo.");
+               "Side keys move between places that can move, Select picks up and places,");
+  textCentered(UI_10_FONT_ID, Rect{0, y + 46, 480, 20}, "Left sends a card up, Right draws, hold Select to undo.");
 }
 
 void KlondikeActivity::drawTable() {
@@ -618,5 +618,5 @@ void KlondikeActivity::drawOver() {
   snprintf(buf, sizeof buf, "Wins so far: %d", X3APPS.klondikeWins);
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 14 + lineHeight(UI_12_FONT_ID), in.width, lineHeight(UI_12_FONT_ID)},
                buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "S1: new game  |  S2: exit");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "Select: new game  |  Back: exit");
 }

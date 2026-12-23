@@ -455,8 +455,8 @@ void FreeCellActivity::drawSetup() {
   textCentered(UI_10_FONT_ID, Rect{0, y, c.width, 20}, "Deal numbers match the classic game. All but eight of the");
   textCentered(UI_10_FONT_ID, Rect{0, y + 20, c.width, 20}, "first million can be won, and those eight are skipped.");
   textCentered(UI_10_FONT_ID, Rect{0, y + 48, c.width, 20},
-               "B1/B2 move between cards that can move, S1 picks up and places,");
-  textCentered(UI_10_FONT_ID, Rect{0, y + 68, c.width, 20}, "B3 sends a card up, B4 to a free cell, hold S1 to undo.");
+               "Side keys move between cards that can move, Select picks up and places,");
+  textCentered(UI_10_FONT_ID, Rect{0, y + 68, c.width, 20}, "Left sends a card up, Right to a free cell, hold Select to undo.");
 }
 
 void FreeCellActivity::drawTable() {
@@ -572,5 +572,5 @@ void FreeCellActivity::drawOver() {
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 10, in.width, fontH()}, buf, true, true);
   snprintf(buf, sizeof buf, "Wins so far: %d", X3APPS.wins[X3AppsStore::FREECELL]);
   textCentered(UI_12_FONT_ID, Rect{in.x, in.y + 14 + fontH(), in.width, fontH()}, buf);
-  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "S1: new game  |  S2: exit");
+  textCentered(UI_10_FONT_ID, Rect{in.x, in.y + 80, in.width, 20}, "Select: new game  |  Back: exit");
 }

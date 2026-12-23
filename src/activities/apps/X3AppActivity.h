@@ -18,6 +18,8 @@ class X3AppActivity : public Activity {
   void render(RenderLock&&) override;
 
  protected:
+  // Hint labels by logical key (see AppInput): b1/b2 the side keys, b3/b4 the second rocker,
+  // s1 Select, s2 Back.
   struct SoftKeys {
     const char* b1;
     const char* b2;
