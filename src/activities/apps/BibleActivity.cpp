@@ -283,7 +283,7 @@ void BibleActivity::pressMenu() {
         st.textSize = (st.textSize + 1) % 3;
         st.saveToFile();
         if (!chapterText.empty()) {
-          pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6));
+          pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6, UI_10_FONT_ID));
           pager->paginate(chapterText, pages);
           page = 0;
         }
@@ -400,7 +400,7 @@ void BibleActivity::fetchNow() {
   const auto source = static_cast<scripture::Source>(st.bibleSource);
   const std::string& key = source == scripture::ESV ? st.esvKey : st.yvpKey;
   if (scripture::fetchChapter(source, book, chapter, key, chapterText, error)) {
-    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6));
+    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6, UI_10_FONT_ID));
     pager->paginate(chapterText, pages);
     page = 0;
     load = Load::Loaded;

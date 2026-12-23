@@ -7,8 +7,9 @@
 #include "X3AppActivity.h"
 
 // Daily Bible reading plan: four tracks (Old Testament, New Testament, Psalms, Proverbs), each with
-// its own bookmark, a chapter a day. Today's four chapters are fetched once and kept on the SD card
-// so they read offline; "Prefetch tomorrow" fills the next day's too.
+// its own bookmark, a chapter a day. Opening the app fetches today's four chapters and the next
+// AHEAD_DAYS days' onto the SD card when any are missing (joining saved Wi-Fi on its own), so the
+// readings are there offline; the menu's first item does the same on demand.
 class ReadingActivity final : public X3AppActivity {
  public:
   ReadingActivity(GfxRenderer& renderer, MappedInputManager& mappedInput)
@@ -28,7 +29,7 @@ class ReadingActivity final : public X3AppActivity {
   std::vector<uint32_t> pages;
   int page = 0;
   std::unique_ptr<TextPage> pager;
-  bool fetchPending = false, prefetchPending = false;
+  bool fetchPending = false, aheadPending = false, autoChecked = false;
   char notice[64] = "";
   mutable char subtitleBuf[48] = {};
 
@@ -42,17 +43,26 @@ class ReadingActivity final : public X3AppActivity {
   static const char* trackName(int t);
   // The chapter a track shows today: the bookmark, or the chapter before it when already read today.
   void todayChapter(int t, int& book, int& chapter) const;
+  static void stepForward(int t, int& book, int& chapter);
+  static void stepBack(int t, int& book, int& chapter);
   void advance(int t) const;
   void retreat(int t) const;
+  // The chapter a track shows `days` days from today (0 = today).
+  void chapterOn(int t, int days, int& book, int& chapter) const;
+  static constexpr int AHEAD_DAYS = 5;
+  static constexpr int WINDOW = 4 * (AHEAD_DAYS + 1);
+  // Lists the window's chapters, drops cached chapters outside it, returns how many are missing.
+  int missingInWindow(int* books, int* chapters, bool* missing) const;
+  bool haveKey() const;
   bool readToday(int t) const;
   void markDone(int t);
   void openReader(int t);
   void fetchNow();
-  void prefetchTomorrow();
+  void fetchAhead();
   bool cachePath(int book, int chapter, char* out, int cap) const;
   bool loadCached(int book, int chapter);
   void storeCached(int book, int chapter) const;
-  void withWifi(bool prefetch);
+  void withWifi(bool ahead);
   void pressToday();
   void pressReader();
   void pressMenu();

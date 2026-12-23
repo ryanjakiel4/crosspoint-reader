@@ -29,12 +29,19 @@ void ReadingActivity::onEnter() {
     fetchNow();
     return;
   }
-  if (prefetchPending) {
-    prefetchPending = false;
-    prefetchTomorrow();
+  if (aheadPending) {
+    aheadPending = false;
+    fetchAhead();
     return;
   }
   screen = Screen::Today;
+  if (!autoChecked) {
+    // First open this visit: top up the offline window without being asked.
+    autoChecked = true;
+    int books[WINDOW], chapters[WINDOW];
+    bool missing[WINDOW];
+    if (haveKey() && missingInWindow(books, chapters, missing) > 0) withWifi(true);
+  }
 }
 
 void ReadingActivity::onExit() {
@@ -79,9 +86,7 @@ bool ReadingActivity::readToday(const int t) const {
   return X3APPS.trackDone[t] == static_cast<uint32_t>(bible::todayNumber());
 }
 
-void ReadingActivity::advance(const int t) const {
-  X3AppsStore& st = X3APPS;
-  int book = st.trackBook[t], chapter = st.trackChapter[t];
+void ReadingActivity::stepForward(const int t, int& book, int& chapter) {
   if (chapter < bible::chapters(book)) {
     ++chapter;
   } else {
@@ -96,13 +101,9 @@ void ReadingActivity::advance(const int t) const {
       book = book + 1 > 65 ? 39 : book + 1;
     }
   }
-  st.trackBook[t] = book;
-  st.trackChapter[t] = chapter;
 }
 
-void ReadingActivity::retreat(const int t) const {
-  X3AppsStore& st = X3APPS;
-  int book = st.trackBook[t], chapter = st.trackChapter[t];
+void ReadingActivity::stepBack(const int t, int& book, int& chapter) {
   if (chapter > 1) {
     --chapter;
   } else {
@@ -115,24 +116,73 @@ void ReadingActivity::retreat(const int t) const {
     }
     chapter = bible::chapters(book);
   }
+}
+
+void ReadingActivity::advance(const int t) const {
+  X3AppsStore& st = X3APPS;
+  int book = st.trackBook[t], chapter = st.trackChapter[t];
+  stepForward(t, book, chapter);
   st.trackBook[t] = book;
   st.trackChapter[t] = chapter;
+}
+
+void ReadingActivity::retreat(const int t) const {
+  X3AppsStore& st = X3APPS;
+  int book = st.trackBook[t], chapter = st.trackChapter[t];
+  stepBack(t, book, chapter);
+  st.trackBook[t] = book;
+  st.trackChapter[t] = chapter;
+}
+
+void ReadingActivity::chapterOn(const int t, const int days, int& book, int& chapter) const {
+  todayChapter(t, book, chapter);
+  for (int d = 0; d < days; ++d) stepForward(t, book, chapter);
+}
+
+bool ReadingActivity::haveKey() const {
+  const X3AppsStore& st = X3APPS;
+  return !(st.bibleSource == 0 ? st.esvKey : st.yvpKey).empty();
+}
+
+int ReadingActivity::missingInWindow(int* books, int* chapters, bool* missing) const {
+  int n = 0;
+  for (int d = 0; d <= AHEAD_DAYS; ++d) {
+    for (int t = 0; t < 4; ++t) {
+      const int i = d * 4 + t;
+      chapterOn(t, d, books[i], chapters[i]);
+      char path[64];
+      cachePath(books[i], chapters[i], path, sizeof path);
+      missing[i] = !Storage.exists(path);
+      n += missing[i];
+    }
+  }
+  // Drop cached chapters outside the window so the card never holds more than the window.
+  HalFile dir = Storage.open(CACHE_DIR);
+  if (dir && dir.isDirectory()) {
+    char name[64], keep[64];
+    std::vector<std::string> stale;
+    for (HalFile f = dir.openNextFile(); f; f = dir.openNextFile()) {
+      f.getName(name, sizeof name);
+      f.close();
+      bool wanted = false;
+      for (int i = 0; i < WINDOW && !wanted; ++i) {
+        snprintf(keep, sizeof keep, "h%d_%d_%d.txt", X3APPS.bibleSource, books[i], chapters[i]);
+        wanted = strcmp(name, keep) == 0;
+      }
+      if (!wanted) stale.push_back(std::string(CACHE_DIR) + "/" + name);
+    }
+    dir.close();
+    for (const auto& p : stale) Storage.remove(p.c_str());
+  }
+  return n;
 }
 
 void ReadingActivity::todayChapter(const int t, int& book, int& chapter) const {
   const X3AppsStore& st = X3APPS;
   book = st.trackBook[t];
   chapter = st.trackChapter[t];
-  if (readToday(t)) {
-    // The bookmark already moved on: today's chapter is the one before it.
-    X3AppsStore& m = X3APPS;
-    const int b = m.trackBook[t], c = m.trackChapter[t];
-    retreat(t);
-    book = m.trackBook[t];
-    chapter = m.trackChapter[t];
-    m.trackBook[t] = b;
-    m.trackChapter[t] = c;
-  }
+  // The bookmark already moved on when read today: today's chapter is the one before it.
+  if (readToday(t)) stepBack(t, book, chapter);
 }
 
 void ReadingActivity::markDone(const int t) {
@@ -146,7 +196,7 @@ void ReadingActivity::markDone(const int t) {
 // ---- Cache ----
 
 bool ReadingActivity::cachePath(const int book, const int chapter, char* out, const int cap) const {
-  snprintf(out, cap, "%s/%d_%d_%d.txt", CACHE_DIR, X3APPS.bibleSource, book, chapter);
+  snprintf(out, cap, "%s/h%d_%d_%d.txt", CACHE_DIR, X3APPS.bibleSource, book, chapter);
   return true;
 }
 
@@ -212,7 +262,7 @@ void ReadingActivity::pressToday() {
     openReader(row);
     return;
   } else if (keys.released(K::S2)) {
-    menuRow = 0;
+    menuRow = 1;  // S2 then S1 fetches the offline window
     screen = Screen::Menu;
   } else {
     return;
@@ -261,7 +311,7 @@ const char* ReadingActivity::menuItem(const int i, char* buf, const int cap) con
     case 0:
       return "Back";
     case 1:
-      return "Prefetch tomorrow (offline)";
+      return "Fetch today + next 5 days";
     case 2:
       return "Mark all four read today";
     case 3:
@@ -342,25 +392,25 @@ void ReadingActivity::enterKey() {
 
 // ---- Fetching ----
 
-void ReadingActivity::withWifi(const bool prefetch) {
+void ReadingActivity::withWifi(const bool ahead) {
   if (appnet::wifiConnected()) {
-    if (prefetch) {
-      prefetchTomorrow();
+    if (ahead) {
+      fetchAhead();
     } else {
       fetchNow();
     }
     return;
   }
-  (prefetch ? prefetchPending : fetchPending) = true;
+  (ahead ? aheadPending : fetchPending) = true;
   auto wifi = std::make_unique<WifiSelectionActivity>(renderer, mappedInput);
-  startActivityForResult(std::move(wifi), [this, prefetch](const ActivityResult& result) {
+  startActivityForResult(std::move(wifi), [this, ahead](const ActivityResult& result) {
     if (result.isCancelled) {
-      fetchPending = prefetchPending = false;
-      if (!prefetch) {
+      fetchPending = aheadPending = false;
+      if (!ahead) {
         load = Load::Failed;
         error = "No connection. Join Wi-Fi and press S1 to retry.";
       } else {
-        snprintf(notice, sizeof notice, "No connection");
+        snprintf(notice, sizeof notice, "No Wi-Fi: chapters fetch when opened");
         screen = Screen::Today;
       }
       refreshWhole();
@@ -376,7 +426,7 @@ void ReadingActivity::openReader(const int t) {
   int book, chapter;
   todayChapter(t, book, chapter);
   if (loadCached(book, chapter)) {
-    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6));
+    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6, UI_10_FONT_ID));
     pager->paginate(chapterText, pages);
     load = Load::Loaded;
     refreshWhole();
@@ -398,7 +448,7 @@ void ReadingActivity::fetchNow() {
   if (scripture::fetchChapter(source, book, chapter, source == scripture::ESV ? st.esvKey : st.yvpKey, chapterText,
                               error)) {
     storeCached(book, chapter);
-    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6));
+    pager.reset(new TextPage(renderer, fontId(), 432, content().height - 96, 6, UI_10_FONT_ID));
     pager->paginate(chapterText, pages);
     page = 0;
     load = Load::Loaded;
@@ -408,41 +458,43 @@ void ReadingActivity::fetchNow() {
   refreshWhole();
 }
 
-void ReadingActivity::prefetchTomorrow() {
+void ReadingActivity::fetchAhead() {
   screen = Screen::Today;
-  snprintf(notice, sizeof notice, "Fetching tomorrow's chapters...");
-  requestUpdateAndWait();
+  if (!haveKey()) {
+    snprintf(notice, sizeof notice, "No key yet: see the menu");
+    refreshWhole();
+    return;
+  }
+  int books[WINDOW], chapters[WINDOW];
+  bool missing[WINDOW];
+  const int need = missingInWindow(books, chapters, missing);
   const X3AppsStore& st = X3APPS;
   const auto source = static_cast<scripture::Source>(st.bibleSource);
-  int ok = 0;
-  for (int t = 0; t < 4; ++t) {
-    // Tomorrow's chapter: the bookmark if read today, else the one after it.
-    X3AppsStore& m = X3APPS;
-    const int b0 = m.trackBook[t], c0 = m.trackChapter[t];
-    if (!readToday(t)) advance(t);
-    const int book = m.trackBook[t], chapter = m.trackChapter[t];
-    m.trackBook[t] = b0;
-    m.trackChapter[t] = c0;
-    char path[64];
-    cachePath(book, chapter, path, sizeof path);
-    if (Storage.exists(path)) {
-      ++ok;
-      continue;
-    }
+  const std::string& key = source == scripture::ESV ? st.esvKey : st.yvpKey;
+  int done = 0;
+  char ref[40];
+  for (int i = 0; i < WINDOW && done < need; ++i) {
+    if (!missing[i]) continue;
+    bible::reference(books[i], chapters[i], ref, sizeof ref);
+    snprintf(notice, sizeof notice, "Fetching %s (%d of %d)...", ref, done + 1, need);
+    refreshWhole();
+    requestUpdateAndWait();
     std::string err;
-    if (scripture::fetchChapter(source, book, chapter, source == scripture::ESV ? st.esvKey : st.yvpKey, chapterText,
-                                err)) {
-      storeCached(book, chapter);
-      ++ok;
-    } else {
+    if (!scripture::fetchChapter(source, books[i], chapters[i], key, chapterText, err)) {
       snprintf(notice, sizeof notice, "%s", err.c_str());
       chapterText.clear();
       refreshWhole();
       return;
     }
+    storeCached(books[i], chapters[i]);
+    ++done;
   }
   chapterText.clear();
-  snprintf(notice, sizeof notice, "Tomorrow is ready offline (%d of 4)", ok);
+  if (need == 0) {
+    snprintf(notice, sizeof notice, "Today and the next %d days are ready offline", AHEAD_DAYS);
+  } else {
+    snprintf(notice, sizeof notice, "Fetched %d chapters: ready offline through %d days ahead", done, AHEAD_DAYS);
+  }
   refreshWhole();
 }
 
