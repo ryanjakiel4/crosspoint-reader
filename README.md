@@ -1,5 +1,11 @@
 # CrossPoint Reader
 
+> **This fork adds an "Apps" entry to the home screen** with ports of the X3 Sim games (Sudoku, 2048,
+> Four Row, Mines, Shortest Route, Outbid, Enclosure, The Odds). Upstream CrossPoint keeps games out
+> of scope on purpose; see [docs/x3-apps-port-status.md](docs/x3-apps-port-status.md) for what is
+> ported, what was cut down for the ESP32-C3, and what will not run on it.
+
+
 [![Fund contributors](https://img.shields.io/badge/%F0%9F%91%91_Fund_contributors-royalty.dev-BB953A?style=for-the-badge&labelColor=1a1a1a)](https://app.royalty.dev/crosspoint-reader/crosspoint-reader)
 
 CrossPoint is open-source e-reader firmware - community-built, fully hackable, free forever. It's maintained by a growing community of developers and readers who believe your device should do what you want - not what a manufacturer decided for you.

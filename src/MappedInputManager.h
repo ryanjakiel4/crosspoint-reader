@@ -158,6 +158,12 @@ class MappedInputManager {
                               const char* up, const char* down) const;
   // Raw front button indices from left to right on the device.
   static std::array<uint8_t, 4> frontButtonsInPhysicalOrder();
+  // Front buttons by physical position 0..3 (left to right), bypassing the user remap. The X3 app
+  // screens follow a two-rocker convention (positions 0|1 and 2|3 are opposed pairs) that only
+  // holds for physical positions.
+  bool wasFrontPressed(uint8_t position) const;
+  bool wasFrontReleased(uint8_t position) const;
+  bool isFrontPressed(uint8_t position) const;
   // Returns the raw front button index that was pressed this frame (or -1 if none).
   int getPressedFrontButton() const;
 
