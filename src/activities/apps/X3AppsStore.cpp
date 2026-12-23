@@ -41,6 +41,69 @@ void X3AppsStore::toJson(JsonDocument& doc) const {
     buf[162] = 0;
     doc["sudokuPencil"] = buf;
   }
+  doc["klondikeDraw"] = klondikeDraw;
+  doc["klondikeWinning"] = klondikeWinning;
+  doc["klondikeSave"] = klondikeSave;
+  doc["klondikeWins"] = klondikeWins;
+  doc["spiderSuits"] = spiderSuits;
+  doc["spiderWinning"] = spiderWinning;
+  doc["spiderSave"] = spiderSave;
+  doc["freecellSave"] = freecellSave;
+  doc["spiderWins"] = spiderWins;
+  doc["esvKey"] = esvKey;
+  doc["yvpKey"] = yvpKey;
+  doc["bibleSource"] = bibleSource;
+  doc["textSize"] = textSize;
+  doc["bibleBook"] = bibleBook;
+  doc["bibleChapter"] = bibleChapter;
+  JsonArray rb = doc["recents"].to<JsonArray>();
+  for (int i = 0; i < recentCount; ++i) {
+    rb.add(recentBook[i]);
+    rb.add(recentChapter[i]);
+  }
+  JsonArray tr = doc["tracks"].to<JsonArray>();
+  for (int i = 0; i < 4; ++i) {
+    tr.add(trackBook[i]);
+    tr.add(trackChapter[i]);
+    tr.add(trackDone[i]);
+  }
+  doc["verseFavs"] = verseFavs;
+  doc["votdDate"] = votdDate;
+  doc["votdAuto"] = votdAuto;
+  doc["triviaSeen"] = triviaSeen;
+  doc["triviaMissed"] = triviaMissed;
+  JsonArray tq = doc["triviaStats"].to<JsonArray>();
+  for (int i = 0; i < 6; ++i) {
+    tq.add(triviaRight[i]);
+    tq.add(triviaAttempts[i]);
+  }
+  doc["triviaDifficulty"] = triviaDifficulty;
+  doc["triviaBest"] = triviaBest;
+  JsonArray wl = doc["winsLosses"].to<JsonArray>();
+  for (int i = 0; i < GAME_COUNT; ++i) {
+    wl.add(wins[i]);
+    wl.add(losses[i]);
+  }
+  JsonArray lm = doc["letterMisses"].to<JsonArray>();
+  for (int i = 0; i < 26; ++i) lm.add(letterMisses[i]);
+  doc["memoryBestTurns"] = memoryBestTurns;
+  JsonArray mbst = doc["mathBest"].to<JsonArray>();
+  for (int i = 0; i < 12; ++i) mbst.add(mathBest[i]);
+  doc["learnStickers"] = learnStickers;
+  JsonArray wb = doc["words"].to<JsonArray>();
+  for (int i = 0; i < 46; ++i) {
+    wb.add(wordBox[i]);
+    wb.add(wordDue[i]);
+  }
+  doc["weatherZip"] = weatherZip;
+  doc["weatherName"] = weatherName;
+  doc["weatherLat"] = weatherLat;
+  doc["weatherLon"] = weatherLon;
+  doc["weatherUnits"] = weatherUnits;
+  doc["frameInterval"] = frameInterval;
+  doc["frameOrder"] = frameOrder;
+  doc["frameFit"] = frameFit;
+  doc["framePhoto"] = framePhoto;
 }
 
 bool X3AppsStore::fromJson(JsonVariantConst doc) {
@@ -62,5 +125,116 @@ bool X3AppsStore::fromJson(JsonVariantConst doc) {
     const bool ok = strlen(p) == 162;
     for (int c = 0; c < 81; ++c) sudokuPencil[c] = ok ? (fromB32(p[2 * c]) << 5) | fromB32(p[2 * c + 1]) : 0;
   }
+  klondikeDraw = doc["klondikeDraw"] | 1;
+  klondikeWinning = doc["klondikeWinning"] | true;
+  klondikeSave = doc["klondikeSave"] | "";
+  klondikeWins = doc["klondikeWins"] | 0;
+  spiderSuits = doc["spiderSuits"] | 1;
+  spiderWinning = doc["spiderWinning"] | true;
+  spiderSave = doc["spiderSave"] | "";
+  freecellSave = doc["freecellSave"] | "";
+  spiderWins = doc["spiderWins"] | 0;
+  esvKey = doc["esvKey"] | "";
+  yvpKey = doc["yvpKey"] | "";
+  bibleSource = doc["bibleSource"] | 0;
+  textSize = doc["textSize"] | 1;
+  bibleBook = doc["bibleBook"] | 42;
+  bibleChapter = doc["bibleChapter"] | 1;
+  recentCount = 0;
+  {
+    JsonArrayConst a = doc["recents"].as<JsonArrayConst>();
+    int k = 0;
+    uint8_t pending = 0;
+    for (JsonVariantConst v : a) {
+      if (k % 2 == 0) {
+        pending = v.as<uint8_t>();
+      } else if (recentCount < 8) {
+        recentBook[recentCount] = pending;
+        recentChapter[recentCount] = v.as<uint8_t>();
+        ++recentCount;
+      }
+      ++k;
+    }
+  }
+  {
+    JsonArrayConst a = doc["tracks"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      const int t = k / 3;
+      if (t < 4) {
+        if (k % 3 == 0) trackBook[t] = v.as<uint8_t>();
+        if (k % 3 == 1) trackChapter[t] = v.as<uint8_t>();
+        if (k % 3 == 2) trackDone[t] = v.as<uint32_t>();
+      }
+      ++k;
+    }
+  }
+  verseFavs = doc["verseFavs"] | 0ULL;
+  votdDate = doc["votdDate"] | 0u;
+  votdAuto = doc["votdAuto"] | false;
+  triviaSeen = doc["triviaSeen"] | "";
+  triviaMissed = doc["triviaMissed"] | "";
+  {
+    JsonArrayConst a = doc["triviaStats"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      if (k / 2 < 6) {
+        if (k % 2 == 0) triviaRight[k / 2] = v.as<uint16_t>();
+        if (k % 2 == 1) triviaAttempts[k / 2] = v.as<uint16_t>();
+      }
+      ++k;
+    }
+  }
+  triviaDifficulty = doc["triviaDifficulty"] | 0;
+  triviaBest = doc["triviaBest"] | 0;
+  {
+    JsonArrayConst a = doc["winsLosses"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      if (k / 2 < GAME_COUNT) {
+        if (k % 2 == 0) wins[k / 2] = v.as<uint16_t>();
+        if (k % 2 == 1) losses[k / 2] = v.as<uint16_t>();
+      }
+      ++k;
+    }
+  }
+  {
+    JsonArrayConst a = doc["letterMisses"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      if (k < 26) letterMisses[k] = v.as<uint8_t>();
+      ++k;
+    }
+  }
+  memoryBestTurns = doc["memoryBestTurns"] | 0;
+  {
+    JsonArrayConst a = doc["mathBest"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      if (k < 12) mathBest[k] = v.as<uint8_t>();
+      ++k;
+    }
+  }
+  learnStickers = doc["learnStickers"] | 0;
+  {
+    JsonArrayConst a = doc["words"].as<JsonArrayConst>();
+    int k = 0;
+    for (JsonVariantConst v : a) {
+      if (k / 2 < 46) {
+        if (k % 2 == 0) wordBox[k / 2] = v.as<uint8_t>();
+        if (k % 2 == 1) wordDue[k / 2] = v.as<uint16_t>();
+      }
+      ++k;
+    }
+  }
+  weatherZip = doc["weatherZip"] | "";
+  weatherName = doc["weatherName"] | "";
+  weatherLat = doc["weatherLat"] | 0.0f;
+  weatherLon = doc["weatherLon"] | 0.0f;
+  weatherUnits = doc["weatherUnits"] | 0;
+  frameInterval = doc["frameInterval"] | 3600;
+  frameOrder = doc["frameOrder"] | 0;
+  frameFit = doc["frameFit"] | 0;
+  framePhoto = doc["framePhoto"] | "";
   return true;
 }

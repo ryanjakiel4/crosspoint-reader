@@ -54,6 +54,8 @@
 #include "WifiCredentialStore.h"
 #include "activities/Activity.h"
 #include "activities/ActivityManager.h"
+#include "activities/apps/VerseService.h"
+#include "activities/apps/X3AppsStore.h"
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
@@ -480,6 +482,17 @@ constexpr pluginevents::DrainLimits SLEEP_DRAIN_LIMITS{4, 15000};
 // on the next drain (at-least-once). The caller's WiFi shutdown tears the
 // radio down either way. Deferrable events already queued (reader.exit) ride
 // along in the same drain.
+// X3 apps: refresh the verse-of-the-day sleep screen once a day (see VerseService). Uses the
+// network when it is already up, else joins a saved network the same way plugin events do; falls
+// back to the built-in verse as text when offline.
+static void refreshVerseSleepScreen(const bool allowNetwork) {
+  X3APPS.loadFromFile();
+  if (!X3APPS.votdAuto) return;
+  bool up = WiFi.status() == WL_CONNECTED;
+  if (!up && allowNetwork && !X3APPS.yvpKey.empty()) up = joinWifiForSleep(true);
+  votd::refreshIfDue(renderer, up);
+}
+
 static void deliverSleepPluginEvents(const bool allowNetwork) {
   // Activity-owned state must be queued before sleep.enter and before this
   // same-sleep drain. The hook is idempotent with ordinary activity teardown.
@@ -608,6 +621,7 @@ void enterDeepSleep(bool fromTimeout = false) {
   if (!bluetoothStopped) LOG_ERR("SLP", "Bluetooth did not stop; deferring sleep-event delivery");
   sleepJoinFailed = false;
   deliverSleepPluginEvents(bluetoothStopped);
+  refreshVerseSleepScreen(bluetoothStopped);
 
   const bool isQuickResumeSleep =
       SETTINGS.sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::QUICK_RESUME ||

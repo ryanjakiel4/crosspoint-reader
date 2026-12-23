@@ -4,6 +4,7 @@
 #include "AppInput.h"
 #include "activities/Activity.h"
 #include "components/UITheme.h"
+#include "fontIds.h"
 
 // Base for the X3 Sim app ports. Input follows the two-rocker convention (see AppInput); a held
 // S2 always returns to the home screen. Rendering: subclasses paint the whole content area in
@@ -51,6 +52,7 @@ class X3AppActivity : public Activity {
 
   // Text helpers (y is the top of the line box).
   int lineHeight(int fontId) const { return renderer.getLineHeight(fontId); }
+  int fontH() const { return renderer.getLineHeight(UI_12_FONT_ID); }
   int textWidth(int fontId, const char* s, bool bold = false) const;
   void text(int fontId, int x, int y, const char* s, bool black = true, bool bold = false) const;
   void textCentered(int fontId, const Rect& r, const char* s, bool black = true, bool bold = false) const;

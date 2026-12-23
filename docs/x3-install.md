@@ -1,0 +1,114 @@
+# X3 apps build: what is in it and how to install it
+
+This fork of CrossPoint adds an **Apps** entry to the home screen with 30 apps ported from the
+X3 Sim (plus a few written for the device). Everything else in CrossPoint (EPUB reading, library,
+Wi-Fi transfer, sleep screens) is unchanged.
+
+## What is included
+
+### Scripture
+| App | What it does | Needs |
+| --- | --- | --- |
+| Daily reading | Four tracks (Old Testament, New Testament, Psalms, Proverbs), a chapter a day, each with its own bookmark. Today's chapters are fetched once and stored on the SD card; "Prefetch tomorrow" makes the next day available offline too. | Wi-Fi + an ESV API token (free at api.esv.org) **or** a YouVersion app key (free at platform.youversion.com, gives the public-domain Berean Standard Bible) |
+| Bible | Read any chapter: book and chapter pickers, recent passages, text size. Fetched live, not stored. | Same keys as above |
+| Verse of the day | A built-in verse for each day (World English Bible, 38 verses) with favourites. With a YouVersion key: today's YouVersion verse and its art, which can be put on the sleep screen; "Refresh sleep screen daily" does that automatically whenever the device goes to sleep. B4 puts the current built-in verse on the sleep screen as text (works offline). | Optional YouVersion key |
+| Bible Trivia | 758 multiple-choice questions in six sections, three difficulties, rounds of ten, no repeats until a section is used up, review of missed questions, "Read it" opens the Bible at the reference. | Nothing (Bible lookup needs a key) |
+| Memorize | Rebuild a verse from shuffled word chunks; hints and undo; scored out of 100. | Nothing |
+
+### Games against the device
+Chess (three levels, undo, promotion), Checkers (American rules, forced jumps, multi-jumps),
+Bridge (natural bidding: 1NT 15-17, five-card majors, weak twos, 2C strong, limit raises,
+overcalls; you play dummy's cards when you declare; duplicate-style scoring with rotating
+vulnerability; 4, 8 or 16 deals), Hearts, Spades (Nil, Blind Nil, bags), Wizard (60 cards,
+exact-bid scoring), Four Row, Shortest Route, Outbid, Enclosure, The Odds.
+
+### Solitaire and puzzles
+Klondike (draw 1 or 3), Spider (1, 2 or 4 suits), FreeCell (classic numbered deals; the eight
+unwinnable ones are skipped), Memory (pairs of playing cards, one or two players), Sudoku,
+Mines, 2048.
+
+**Winning deals only** is on by default in Klondike and Spider. The device cannot solve a deal,
+so a solver on the Mac (`tools/x3apps/solitaire_deals.cpp`) searched deals and the winnable deal
+numbers are compiled in: 300 for Klondike draw 1, 300 for draw 3, 300 each for 1- and 2-suit
+Spider, 40 for 4-suit Spider (few fall to the search in its budget). Turn the option off for
+random deals.
+
+### Everything else
+| App | Notes |
+| --- | --- |
+| Weather | US ZIP code; current conditions, next hours, 7-day outlook from Open-Meteo (no key). The last forecast is kept on the SD card. |
+| Photo frame | Full-screen slideshow of BMP, JPEG and PNG files in `/Photos` on the SD card, on a timer (off to 1 hour), in order or shuffled, fill or fit. Keeps the device awake while open. CrossPoint's own sleep screen can also show a random image from `/sleep` each time it sleeps (Settings > Sleep screen > Custom). |
+| Letters | Alphabet browser with sounds and words, a three-choice quiz weighted toward missed letters, capital/small memory match. |
+| Learn | Count & Match, Shapes & Patterns, Story Order; three levels; stickers for finished rounds. |
+| Math | Twelve kinds of sums, three levels, rounds of ten, best round saved per kind. |
+| Words | 46 vocabulary flash cards with Again / Good / Easy spaced repetition. |
+| Stats | Wins, losses, bests and progress for everything, with a reset. |
+
+### Not ported (would not work on this hardware)
+Stacker and Bricks need a ~15 Hz refresh; the X3 panel's fast refresh is about 300 ms.
+Cribbage and Dynasties are portable but not done yet.
+
+### Controls
+Two rockers: B1|B2 on the left, B3|B4 on the right. S1 is always Select/OK, S2 is Back or Menu,
+and **holding S2 for half a second always returns to the home screen** from any app.
+
+### Keys and settings
+- ESV token / YouVersion key: entered in the Bible, Daily reading or Verse menus with the on-screen
+  keyboard; stored in `/.crosspoint/x3apps.json` on the SD card (plain text, like CrossPoint's
+  own Wi-Fi store).
+- Wi-Fi: the apps use the networks saved in CrossPoint; when none is connected they open the
+  usual Wi-Fi picker first.
+- "Reset saved games" at the bottom of the Apps list clears bests and saved solitaire games.
+
+## Installing on the X3
+
+You need the built firmware (`firmware.bin`, about 5.9 MB) and a USB-C cable. Two ways:
+
+### A. From this Mac with esptool (recommended)
+1. Back up the stock firmware once, so you can always go back (16 MB):
+   ```
+   pip3 install esptool
+   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 read_flash 0x0 0x1000000 ~/x3-stock-backup.bin
+   ```
+   (The port name appears when the X3 is plugged in; `ls /dev/cu.*` lists it.)
+2. Flash the app partition:
+   ```
+   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write_flash 0x10000 ~/Downloads/crosspoint-x3-apps/firmware.bin
+   ```
+   If the device never had CrossPoint (stock Xteink firmware), flash the merged factory image instead so the bootloader and partition table match:
+   ```
+   esptool.py --chip esp32c3 --port /dev/cu.usbmodem* --baud 921600 write_flash 0x0 ~/Downloads/crosspoint-x3-apps/firmware.factory.bin
+   ```
+3. Unplug and reboot. The home screen shows **Apps** as the third entry.
+
+### B. From a browser, no Python
+Open https://espressif.github.io/esptool-js/ in Chrome or Edge, plug the X3 in, click Connect
+and pick its serial port, set the flash address to `0x10000`, choose `firmware.bin`, and press
+Program. (CrossPoint's built-in OTA only installs official GitHub releases, so it cannot pick up
+this fork's build.)
+
+### Rebuilding from source
+```
+cd ~/workspace/crosspoint-reader        # branch feat/x3-apps
+git submodule update --init --recursive
+~/.cache/pio-venv313/bin/pio run -e default      # pioarduino core 6.1.19, Python 3.13
+```
+The image lands in `.pio/build/default/firmware.bin`. CI pins pioarduino 6.1.19; newer 6.2.x
+cores fail to link this project.
+
+### After flashing
+- Put photos in `/Photos` and sleep images in `/sleep` on the SD card.
+- Enter the ESV token or YouVersion key once (any Bible app menu).
+- In Verse of the day, turn on "Refresh sleep screen daily" if you want the verse art each day; it
+  sets Settings > Sleep screen to Custom for you.
+- Keep the stock backup file somewhere safe. If anything goes wrong, `write_flash 0x0 ~/x3-stock-backup.bin` restores the device.
+
+## Verification done
+- Builds green: RAM 21 %, flash 90 % of the 6.5 MB app partition.
+- Engines exercised on the Mac with the same code the device runs: Hearts and Spades (300 bot
+  hands each), Wizard (40 games), Bridge (300 deals, 65 % of contracts made, every call and play
+  legal), Chess and Checkers (engine self-play), Klondike/Spider/FreeCell (rules, save strings,
+  deal #1 of FreeCell matches the classic layout), Sudoku, Enclosure.
+- Not yet run on the hardware. First things to check: fast-refresh ghosting on cursor rings,
+  Hard-level think times (Chess Hard is capped at 4 s a move, Enclosure Hard a few seconds),
+  Wi-Fi fetches in the Bible apps, and hold-S2 from every screen.

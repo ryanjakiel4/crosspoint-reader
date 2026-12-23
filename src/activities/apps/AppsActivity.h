@@ -9,7 +9,7 @@ class AppsActivity final : public UiListActivity {
   void onEnter() override;
 
  private:
-  static constexpr int APP_COUNT = 9;
+  static constexpr int APP_COUNT = 31;
   freeink::ui::ListItem rows[APP_COUNT]{};
 
   int listCount() const override { return APP_COUNT; }
