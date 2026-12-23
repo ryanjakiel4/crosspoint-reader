@@ -152,6 +152,8 @@ class MappedInputManager {
   bool wasLightPanelGesture() const;
   unsigned long getHeldTime() const;
   Labels mapLabels(const char* back, const char* confirm, const char* previous, const char* next) const;
+  // Labels by the configured front-button layout, without the nav-direction swap.
+  Labels mapFrontLabels(const char* back, const char* confirm, const char* left, const char* right) const;
   // Maps four screen-direction labels onto the two physical front-button roles
   // using the same live-orientation transform as ScreenLeft/Right/Up/Down.
   Labels mapDirectionalLabels(const char* back, const char* confirm, const char* left, const char* right,
@@ -182,7 +184,6 @@ class MappedInputManager {
 
   Button mapScreenDirection(Button button) const;
   bool areSidePageButtonsSwapped() const;
-  Labels mapFrontLabels(const char* back, const char* confirm, const char* left, const char* right) const;
   bool mapButton(Button button, bool (HalGPIO::*fn)(uint8_t) const) const;
   // SDK edge classification (fui::edgeSwipe) + the shared decode/held-time
   // bookkeeping; the wrappers below give each edge its board meaning.
