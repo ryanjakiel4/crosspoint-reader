@@ -82,6 +82,7 @@ AppsActivity::AppsActivity(GfxRenderer& renderer, MappedInputManager& mappedInpu
 void AppsActivity::onEnter() {
   UiListActivity::onEnter();
   X3APPS.loadFromFile();
+  X3APPS.importKeysFile();
   for (int i = 0; i < APP_COUNT; ++i) {
     fui::ListItem item;
     item.label = APPS[i].name;

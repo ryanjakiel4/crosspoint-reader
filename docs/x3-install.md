@@ -53,9 +53,12 @@ Two rockers: B1|B2 on the left, B3|B4 on the right. S1 is always Select/OK, S2 i
 and **holding S2 for half a second always returns to the home screen** from any app.
 
 ### Keys and settings
-- ESV token / YouVersion key: entered in the Bible, Daily reading or Verse menus with the on-screen
-  keyboard; stored in `/.crosspoint/x3apps.json` on the SD card (plain text, like CrossPoint's
-  own Wi-Fi store).
+- ESV token / YouVersion key: easiest is a text file. Make `x3keys.txt` on the computer with
+  lines `esv=<token>` and/or `youversion=<app key>`, put it at the top level of the SD card
+  (File Transfer or card reader), then open Apps on the X3: the keys are taken in and the file
+  is deleted. They can also be typed in the Bible, Daily reading or Verse menus with the
+  on-screen keyboard. Stored in `/.crosspoint/x3apps.json` on the SD card (plain text, like
+  CrossPoint's own Wi-Fi store). The X3 has no microphone and no Bluetooth keyboard support.
 - Wi-Fi: the apps use the networks saved in CrossPoint; when none is connected they open the
   usual Wi-Fi picker first.
 - "Reset saved games" at the bottom of the Apps list clears bests and saved solitaire games.
@@ -104,7 +107,7 @@ cores fail to link this project.
 
 ### After flashing
 - Put photos in `/Photos` and sleep images in `/sleep` on the SD card.
-- Enter the ESV token or YouVersion key once (any Bible app menu).
+- Drop `x3keys.txt` on the card (see Keys and settings) or type the keys once in any Bible app menu.
 - In Verse of the day, turn on "Refresh sleep screen daily" if you want the verse art each day; it
   sets Settings > Sleep screen to Custom for you.
 - Keep the stock backup file somewhere safe. If anything goes wrong, `write-flash 0x0 ~/x3-stock-backup.bin` restores the device.

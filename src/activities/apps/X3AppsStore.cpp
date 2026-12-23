@@ -1,5 +1,7 @@
 #include "X3AppsStore.h"
 
+#include <HalStorage.h>
+
 #include <cstring>
 
 namespace {
@@ -237,4 +239,52 @@ bool X3AppsStore::fromJson(JsonVariantConst doc) {
   frameFit = doc["frameFit"] | 0;
   framePhoto = doc["framePhoto"] | "";
   return true;
+}
+
+static void trimInPlace(std::string& s) {
+  size_t b = 0, e = s.size();
+  while (b < e && (s[b] == ' ' || s[b] == '\t' || s[b] == '\r' || s[b] == '"' || s[b] == '\'')) ++b;
+  while (e > b && (s[e - 1] == ' ' || s[e - 1] == '\t' || s[e - 1] == '\r' || s[e - 1] == '"' || s[e - 1] == '\'')) --e;
+  s.assign(s, b, e - b);
+}
+
+int X3AppsStore::importKeysFile() {
+  constexpr const char* PATH = "/x3keys.txt";
+  if (!Storage.exists(PATH)) return 0;
+  HalFile f;
+  if (!Storage.openFileForRead("X3K", PATH, f)) return 0;
+  std::string body;
+  char buf[128];
+  while (body.size() < 4096) {
+    const int n = f.read(reinterpret_cast<uint8_t*>(buf), sizeof buf);
+    if (n <= 0) break;
+    body.append(buf, n);
+  }
+  f.close();
+
+  int taken = 0;
+  size_t pos = 0;
+  while (pos < body.size()) {
+    size_t nl = body.find('\n', pos);
+    if (nl == std::string::npos) nl = body.size();
+    std::string line = body.substr(pos, nl - pos);
+    pos = nl + 1;
+    size_t sep = line.find_first_of("=:");
+    if (sep == std::string::npos) continue;
+    std::string name = line.substr(0, sep), value = line.substr(sep + 1);
+    trimInPlace(name);
+    trimInPlace(value);
+    for (auto& ch : name) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
+    if (value.empty() || value.size() > 200) continue;
+    if (name == "esv" || name == "esv_key" || name == "esvkey") {
+      esvKey = value;
+      ++taken;
+    } else if (name == "youversion" || name == "yvp" || name == "yvpkey" || name == "youversion_key") {
+      yvpKey = value;
+      ++taken;
+    }
+  }
+  if (taken > 0) saveToFile();
+  Storage.remove(PATH);
+  return taken;
 }

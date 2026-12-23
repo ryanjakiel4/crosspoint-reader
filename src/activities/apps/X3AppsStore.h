@@ -15,6 +15,10 @@ class X3AppsStore : public PersistableStore<X3AppsStore> {
   static const char* getFilePath() { return "/.crosspoint/x3apps.json"; }
   void toJson(JsonDocument& doc) const;
   bool fromJson(JsonVariantConst doc);
+  // Reads /x3keys.txt from the card root (lines "esv=..." and "youversion=..."), stores any keys it
+  // finds, saves, and deletes the file. Returns how many keys were taken. Lets a long key be typed
+  // on a computer and dropped on the card instead of entered with the on-screen keyboard.
+  int importKeysFile();
 
   uint32_t best2048 = 0;
   uint16_t minesBest[3] = {0, 0, 0};  // seconds per difficulty, 0 = none
